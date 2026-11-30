@@ -222,10 +222,10 @@ def analyse_semantic(base, sim, H, R, lines, out):
         return
     rows = []
     for q in QUESTIONS:
-        cc, lk = f"q{q}_cosine", f"q{q}_likert"
+        cc = f"q{q}_cosine"
         if cc not in df.columns:
             continue
-        d = df[[cc, f"Q{q}_Score", f"q{q}_score"] + ([lk] if lk in df.columns else [])].dropna()
+        d = df[[cc, f"Q{q}_Score", f"q{q}_score"]].dropna()
         agree = (d[f"Q{q}_Score"] == d[f"q{q}_score"])
         row = {"question": f"Q{q}", "n": len(d), "cos_mean_agree": d.loc[agree, cc].mean(),
                "cos_mean_disagree": d.loc[~agree, cc].mean(), "n_disagree": int((~agree).sum())}
@@ -233,12 +233,6 @@ def analyse_semantic(base, sim, H, R, lines, out):
             row["auc_cos_for_score_agreement"] = roc_auc_score(agree.astype(int), d[cc])
             thr = d.loc[agree, cc].median()
             row["pct_discordant_with_cos_ge_median_concordant"] = (d.loc[~agree, cc] >= thr).mean()
-        if lk in d.columns:
-            lkv = pd.to_numeric(d[lk], errors="coerce")
-            row["spearman_cos_likert"] = stats.spearmanr(d[cc], lkv, nan_policy="omit").correlation
-            row["likert_mean"] = lkv.mean()
-            if (~agree).any():
-                row["pct_discordant_likert_ge4"] = (lkv[~agree] >= 4).mean()
         rows.append(row)
     t = pd.DataFrame(rows)
     t.to_csv(os.path.join(out, "semantic_vs_logical.csv"), index=False)
@@ -251,18 +245,11 @@ def analyse_semantic(base, sim, H, R, lines, out):
         R[f"COS_Q{q}_DISAGREE"] = rnd(r.get("cos_mean_disagree"))
         R[f"AUC_COS_Q{q}"] = rnd(r.get("auc_cos_for_score_agreement"), 2)
         R[f"Q{q}_DISCORDANT_HIGHCOS_PCT"] = pct(r.get("pct_discordant_with_cos_ge_median_concordant"))
-        R[f"RHO_COS_LIKERT_Q{q}"] = rnd(r.get("spearman_cos_likert"), 2)
-        R[f"Q{q}_DISCORDANT_LIKERT4_PCT"] = pct(r.get("pct_discordant_likert_ge4"))
         R[f"Q{q}_N_DISCORDANT"] = int(r.get("n_disagree", 0))
-    # case-level EWACS vs mean Likert on informative questions
-    if all(f"q{q}_likert" in df.columns for q in (5, 10)):
-        df["ewacs"] = df.apply(lambda r: ewacs_row(r, H), axis=1)
-        df["likert_inf"] = df[["q5_likert", "q10_likert"]].apply(pd.to_numeric, errors="coerce").mean(axis=1)
-        d = df[["ewacs", "likert_inf"]].dropna()
-        if len(d) > 10:
-            R["RHO_EWACS_LIKERT"] = rnd(stats.spearmanr(d["ewacs"], d["likert_inf"]).correlation, 2)
+    # The q{n}_likert judge ratings are not analysed: the judge did not receive the expert reasoning
+    # (see data/README.md).
     lines += ["## E. Semantic vs logical agreement (baseline, N = 723)", t.round(3).to_markdown(index=False),
-              f"- Spearman EWACS vs mean Likert (Q5, Q10): {R.get('RHO_EWACS_LIKERT')}", ""]
+              ""]
 
 
 # --------------------------------------------------------------------------
@@ -541,12 +528,12 @@ def analyse_gain_decomposition(ew, base, R, lines, out):
     from scipy.stats import hypergeom
     b = base[["CASE_ID"] + llm_cols()].rename(columns={c: c + "_b" for c in llm_cols()})
     m = ew.merge(b, on="CASE_ID")
-    exp_cls = m[exp_cols()].sum(axis=1).apply(naranjo_class)
+    exp_cls = m[exp_cols()].sum(axis=1, min_count=len(QUESTIONS)).apply(naranjo_class)
     bcols = [c + "_b" for c in llm_cols()]
     ecols = llm_cols()
 
     def agree(cols):
-        return (m[cols].sum(axis=1).apply(naranjo_class) == exp_cls).mean()
+        return (m[cols].sum(axis=1, min_count=len(QUESTIONS)).apply(naranjo_class) == exp_cls).mean()
 
     rows = []
     for q in QUESTIONS:
@@ -576,8 +563,8 @@ def analyse_gain_decomposition(ew, base, R, lines, out):
     for lab, mask in (("LT01", tt < 0.1), ("GT10", tt > 1.0)):
         R[f"Q2_ZERO_BASE_{lab}"] = pct((m.loc[mask, "q2_score_b"] == 0).mean())
         R[f"Q2_ZERO_EWACSRUN_{lab}"] = pct((m.loc[mask, "q2_score"] == 0).mean())
-        R[f"CAT_AGREE_BASE_{lab}"] = pct((m.loc[mask, bcols].sum(axis=1).apply(naranjo_class) == exp_cls[mask]).mean())
-        R[f"CAT_AGREE_EWACSRUN_{lab}"] = pct((m.loc[mask, ecols].sum(axis=1).apply(naranjo_class) == exp_cls[mask]).mean())
+        R[f"CAT_AGREE_BASE_{lab}"] = pct((m.loc[mask, bcols].sum(axis=1, min_count=len(QUESTIONS)).apply(naranjo_class) == exp_cls[mask]).mean())
+        R[f"CAT_AGREE_EWACSRUN_{lab}"] = pct((m.loc[mask, ecols].sum(axis=1, min_count=len(QUESTIONS)).apply(naranjo_class) == exp_cls[mask]).mean())
     # representativeness of the 100-case subset
     bb = add_totals(base)
     inside = bb["CASE_ID"].isin(m["CASE_ID"])
@@ -774,7 +761,7 @@ def analyse_raters(raters, R, lines, out):
     if "ASSESSOR" not in r.columns:
         lines += ["## F. Inter-assessor agreement", "- skipped: ASSESSOR column missing", ""]
         return
-    r["total"] = r[[c for c in exp_cols() if c in r.columns]].sum(axis=1)
+    r["total"] = r[[c for c in exp_cols() if c in r.columns]].sum(axis=1, min_count=len(QUESTIONS))
     r["cls"] = r["total"].apply(naranjo_class)
     pairs = []
     for c, g in r.groupby("CASE_ID"):

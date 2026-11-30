@@ -60,7 +60,7 @@ def table1(c, base):
 
 
 def section32(c, base):
-    llm = base[[f"q{q}_score" for q in QUESTIONS]].sum(axis=1)
+    llm = base[[f"q{q}_score" for q in QUESTIONS]].sum(axis=1, min_count=len(QUESTIONS))
     c.add("3.2", "Mean expert total (Result_Final_Score, includes Q1)", 2.51, base["Result_Final_Score"].mean(), 2,
           "Includes question 1; the revision reports totals over questions 2-10 (2.29).")
     c.add("3.2", "Mean LLM total (Q2-Q10)", 2.88, llm.mean(), 2)

@@ -5,6 +5,11 @@ Requires OPENAI_API_KEY. Model outputs are not deterministic and the 'gpt-5.2' a
 snapshot than the one used in the study (gpt-5.2-2025-12-11), so a rerun will differ from
 data/model_outputs/baseline_T0_723.csv. The judge rating step of the notebook is not repeated (see data/README.md).
 
+Difference from the study code: the notebook stored 0 when no score could be parsed, which in the Naranjo algorithm
+means 'do not know'. Here a reply without a parsable score, a score outside the allowed set, or an API error is stored
+as missing (with a status column), and the counts are printed. The deposited baseline contains no missing or invalid
+scores and no API errors (results/robustness/output_qc.csv).
+
     python scripts/generate_baseline.py build  --out work/            # write the JSONL request file
     python scripts/generate_baseline.py submit --out work/            # upload and start the batch
     python scripts/generate_baseline.py fetch  --out work/            # wait, download and parse -> work/baseline_rerun.csv
@@ -21,6 +26,10 @@ import pandas as pd
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from naranjo_bo.data import load  # noqa: E402
 from naranjo_bo.prompts import BASELINE_PROMPTS, BASELINE_SYSTEM, BASELINE_USER  # noqa: E402
+
+# Scores allowed by the Naranjo algorithm for questions 2-10
+ALLOWED = {2: {-1, 0, 2}, 3: {-1, 0, 1}, 4: {-1, 0, 2}, 5: {-1, 0, 2}, 6: {-1, 0, 1}, 7: {0, 1}, 8: {0, 1}, 9: {0, 1},
+           10: {0, 1}}
 
 MODEL = os.environ.get("NARANJO_MODEL", "gpt-5.2")
 
@@ -54,10 +63,13 @@ def submit(out):
 
 
 def parse(content, q):
-    """Same parsing as the study: missing score -> 0, missing 'Reasoning:' -> whole reply."""
-    s = re.search(r"Score:\s*(-?\d+)", content)
+    """Score and reasoning from 'Score: <X> | Reasoning: <text>'. Technical failures are missing, never 0."""
+    s = re.search(r"Score:\s*([+-]?\d+)", content)
     r = re.search(r"Reasoning:\s*(.*)", content, re.DOTALL)
-    return {f"q{q}_score": int(s.group(1)) if s else 0, f"q{q}_reasoning": r.group(1).strip() if r else content}
+    score, status = (int(s.group(1)), "ok") if s else (None, "unparsed")
+    if score is not None and score not in ALLOWED[q]:
+        score, status = None, "not_allowed"
+    return {f"q{q}_score": score, f"q{q}_reasoning": r.group(1).strip() if r else content, f"q{q}_status": status}
 
 
 def fetch(out, interval=60):
@@ -82,8 +94,8 @@ def fetch(out, interval=60):
         cid, qtag = rec["custom_id"].rsplit("__", 1)
         q = int(qtag[1:])
         d = rows.setdefault(int(cid), {"CASE_ID": int(cid)})
-        if rec.get("error"):
-            d.update({f"q{q}_score": 0, f"q{q}_reasoning": f"API error: {rec['error']}"})
+        if rec.get("error") or rec.get("response", {}).get("status_code", 200) != 200:
+            d.update({f"q{q}_score": None, f"q{q}_reasoning": f"API error: {rec.get('error')}", f"q{q}_status": "api_error"})
         else:
             body = rec["response"]["body"]
             snapshots.add(body.get("model"))
@@ -91,7 +103,9 @@ def fetch(out, interval=60):
     res = load("cases", corrected=False).merge(pd.DataFrame(rows.values()), on="CASE_ID", how="left")
     path = os.path.join(out, "baseline_rerun.csv")
     res.to_csv(path, index=False)
+    status = pd.concat([res[f"q{q}_status"] for q in BASELINE_PROMPTS if f"q{q}_status" in res]).fillna("no_reply")
     print(f"wrote {path}; model snapshot(s): {sorted(s for s in snapshots if s)}")
+    print("reply status counts:", status.value_counts().to_dict())
 
 
 if __name__ == "__main__":

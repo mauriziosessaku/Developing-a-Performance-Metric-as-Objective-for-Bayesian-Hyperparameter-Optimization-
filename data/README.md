@@ -27,7 +27,15 @@ There are two data-entry errors in the recorded labels: question 2 is scored 1, 
 
 ### `model_outputs/`: GPT-5.2 outputs
 
-Each file contains the expert columns above, merged with the model's columns: `q{n}_score` and `q{n}_reasoning` for questions 2–10. Scores that could not be parsed were stored as 0 in the baseline run and as missing in the optimization runs.
+Each file contains the expert columns above, merged with the model's columns: `q{n}_score` and `q{n}_reasoning` for questions 2–10.
+
+**Unparsed replies.** In the study code, a baseline reply without a parsable score was stored as 0, which in the Naranjo algorithm means "do not know"; in the optimization runs it was stored as missing. Checks on the deposited files (`results/robustness/output_qc.csv`) found:
+- no missing scores;
+- no scores outside the allowed set;
+- no API-error text;
+- no stored reasoning carrying an unparsed score field.
+
+Whether any stored 0 in the baseline came from an unparsed reply can only be settled from the raw Batch API output (`batch_output.jsonl`), which is not deposited. `scripts/generate_baseline.py` now stores such replies as missing.
 
 | File | Rows | Run |
 |---|---|---|
