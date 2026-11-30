@@ -24,10 +24,18 @@ def classify(total):
 
 
 def totals(df, questions=QUESTIONS):
-    """Return (expert_total, llm_total) summed over the given questions."""
-    return df[expert_cols(questions)].sum(axis=1), df[llm_cols(questions)].sum(axis=1)
+    """Return (expert_total, llm_total) summed over the given questions.
+
+    A total is missing (NaN) unless every question has a score, so that an incomplete answer set never receives a
+    causality category."""
+    n = len(questions)
+    return (df[expert_cols(questions)].sum(axis=1, min_count=n),
+            df[llm_cols(questions)].sum(axis=1, min_count=n))
 
 
 def category_agreement(df, questions=QUESTIONS):
+    """Proportion of cases whose categories agree, among cases with complete answer sets (as in naranjo_bo.revision).
+    The number of incomplete cases in every deposited file is reported by naranjo_bo.robustness (output QC)."""
     e, m = totals(df, questions)
-    return (classify(e) == classify(m)).mean()
+    ok = e.notna() & m.notna()
+    return (classify(e[ok]) == classify(m[ok])).mean()

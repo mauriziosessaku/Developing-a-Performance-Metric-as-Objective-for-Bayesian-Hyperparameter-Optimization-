@@ -6,7 +6,15 @@ Nicole Sonne Heckmann\*, Arnault-Quentin Vermillet\*, Søren Norlin Mølgaard, M
 <br>\*Equal contribution as first authors. \*\*Equal contribution as last authors.
 <br>*Department of Drug Design and Pharmacology, University of Copenhagen · Novo Nordisk · Pfizer*
 
-This repository contains the data, model outputs and code for the study. The manuscript is under revision at *Drug Safety* (DRSA-D-26-00933). **Every number in the revised manuscript that can be computed from stored model outputs is rebuilt by one command, offline, without an OpenAI API key.**
+This repository contains the data, model outputs and code for the study. The manuscript is under revision at *Drug Safety* (DRSA-D-26-00933).
+
+**What one offline command rebuilds** (no OpenAI API key needed):
+- the baseline agreement analyses;
+- the IWAS and EWACS experiments;
+- the phase 1 grid sweep;
+- the analyses added in the revision, including the robustness analyses.
+
+**What it does not rebuild:** the CWCS experiments reported in §3.4 and Online Resource Figures S4–S8, because their outputs are not deposited. See [Scope of the reproduction](#scope-of-the-reproduction).
 
 [![reproduce](https://github.com/mauriziosessaku/Developing-a-Performance-Metric-as-Objective-for-Bayesian-Hyperparameter-Optimization-/actions/workflows/reproduce.yml/badge.svg)](https://github.com/mauriziosessaku/Developing-a-Performance-Metric-as-Objective-for-Bayesian-Hyperparameter-Optimization-/actions/workflows/reproduce.yml)
 
@@ -14,12 +22,16 @@ This repository contains the data, model outputs and code for the study. The man
 
 ## What the study found (revised version)
 
-- **No temperature effect.** Across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, agreement between GPT-5.2 and the expert reference did not vary systematically with temperature in [0, 2]. Category agreement ranged from 59% to 66% across ten fixed temperatures.
+- **No evidence of a systematic temperature effect.** Across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, agreement between GPT-5.2 and the expert reference showed no systematic variation with temperature in [0, 2]. This does not prove that the effect is zero:
+  - Across ten fixed temperatures applied to the same 100 cases, category agreement was 59–66% (Cochran's Q, p = 0.54).
+  - Paired differences from T = 0 ranged from −5 to +2 percentage points.
+  - Their 95% CIs extended from −12 to +7 percentage points.
 - **Baseline performance (T = 0, 723 cases).**
   - Question-level agreement was 63.9–100%. Question 5 (alternative causes) was 74.1% and question 10 (objective evidence) 65.4%.
-  - Agreement on the overall causality category was 60.9%.
-- **The rise from 45% to 72% in the EWACS optimization run was not a temperature effect.** In that run, each case was evaluated once, at the temperature proposed by the optimizer. Three things explain the difference:
-  - The optimization prompt reworded the question 2 instruction (temporal plausibility). Under that wording, the model scored "do not know" when the dates did not establish the sequence of events, as the experts did.
+  - Agreement on the overall causality category was 60.9% (κ = 0.09).
+  - The reference is dominated by one category (79.4% Possible), so raw agreement must be read against chance-corrected and class-balanced metrics. A constant answer of "Possible" agrees on 79.4% of cases, but its κ is 0 and it never identifies a Doubtful case. See `results/robustness/`.
+- **The rise from 45% to 72% in the EWACS optimization run was not a temperature effect.** In that run, each case was evaluated once, at the temperature proposed by the optimizer. Post hoc decomposition attributes the difference to question 2 (temporal plausibility):
+  - The prompt used in the optimization runs differed from the baseline prompt in several respects, including a reworded question 2 instruction. Under that prompt, the model scored "do not know" when the dates did not establish the sequence of events, as the experts did. The design cannot separate the rewording from the other prompt changes; that needs a controlled comparison.
   - The effect was the same at T < 0.1 and at T > 1.
   - The 100 cases (the first 100 cases of the analysis file) were not representative: baseline agreement in these cases was 45.0%, versus 63.4% in the other 623.
 - **Choosing among temperature runs helps only when the expert answer is known.**
@@ -54,6 +66,9 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | §3.6, Online Resource Tables S8–S9 (fixed temperatures, label-free policies, by category) | `results/revision/grid_by_temperature.csv`, `grid_by_category.csv`, `grid_best_of_k.csv` |
 | §3.7, Online Resource Table S10 (cosine vs score concordance) | `results/revision/semantic_vs_logical.csv` |
 | Online Resource Figure S9 | `results/figures/FigureS9_best_of_k.png` |
+| Majority-class baseline, balanced accuracy, macro-F1, κ, confusion matrices, bootstrap CIs (Online Resource Tables S11–S12) | `results/robustness/classification_metrics.csv`, `confusion_matrices.csv`, `question_constant_baseline.csv` |
+| Temperature effect with uncertainty: slope CIs, Cochran's Q, GEE, paired comparisons with T = 0 (Online Resource Table S13) | `results/robustness/temperature_inference.csv`, `grid_paired_vs_T0.csv` |
+| Quality control of every model-output file (missing, invalid or unparsed scores, API errors) | `results/robustness/output_qc.csv` |
 
 `results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
 - The 723-case category agreement had been reported as 45.0%, which is the value of the 100-case subset; the correct value is 60.9%.
@@ -102,6 +117,20 @@ figures/              figures from the original submission
 docs/provenance.md    which code produced which output; known gaps
 tests/                pytest suite run by `make test` and by CI
 ```
+
+## Scope of the reproduction
+
+Rebuilt offline:
+- Table 1 and Table 2;
+- §3.2, §3.3 and §3.5–3.7;
+- the grid-sweep, IWAS and EWACS results of §3.4;
+- Online Resource Tables S8–S13 and Figure S9.
+
+Not rebuilt offline:
+- the CWCS experiments of §3.4: phase 2, the within-case experiment on 25 cases, the question 5-only experiment on 723 cases, and the GP and TPE re-runs;
+- Online Resource Figures S4–S8 and the CWCS rows of Table S6.
+
+The code for these is in the notebook, but their outputs are not deposited. The steps upstream of the deposited cases (FAERS processing, sampling, narrative construction) are not reproducible from this repository either; see below.
 
 ## Known limitations of this repository
 

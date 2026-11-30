@@ -1,0 +1,10 @@
+question,llm_agreement_pct,expert_most_frequent_score,constant_answer_agreement_pct,kappa,llm_distinct_scores,expert_distinct_scores
+Q2,63.9,0,99.2,0.015,3,3
+Q3,87.1,0,99.0,0.098,2,2
+Q4,98.8,0,99.9,-0.002,3,2
+Q5,74.1,2,79.1,0.18,2,3
+Q6,98.8,0,100.0,0.0,2,1
+Q7,100.0,0,100.0,,1,1
+Q8,100.0,0,100.0,,1,1
+Q9,100.0,0,100.0,,1,1
+Q10,65.4,1,90.7,0.22,2,2

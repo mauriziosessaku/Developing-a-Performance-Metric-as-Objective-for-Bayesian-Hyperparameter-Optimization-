@@ -1,0 +1,99 @@
+dataset,predictor,expert,model,n
+723 cases,GPT-5.2 baseline (T = 0),Doubtful,Doubtful,24
+723 cases,GPT-5.2 baseline (T = 0),Doubtful,Possible,84
+723 cases,GPT-5.2 baseline (T = 0),Doubtful,Probable,40
+723 cases,GPT-5.2 baseline (T = 0),Possible,Doubtful,50
+723 cases,GPT-5.2 baseline (T = 0),Possible,Possible,416
+723 cases,GPT-5.2 baseline (T = 0),Possible,Probable,108
+723 cases,GPT-5.2 baseline (T = 0),Probable,Doubtful,0
+723 cases,GPT-5.2 baseline (T = 0),Probable,Possible,1
+723 cases,GPT-5.2 baseline (T = 0),Probable,Probable,0
+723 cases,Always 'Possible',Doubtful,Doubtful,0
+723 cases,Always 'Possible',Doubtful,Possible,148
+723 cases,Always 'Possible',Doubtful,Probable,0
+723 cases,Always 'Possible',Possible,Doubtful,0
+723 cases,Always 'Possible',Possible,Possible,574
+723 cases,Always 'Possible',Possible,Probable,0
+723 cases,Always 'Possible',Probable,Doubtful,0
+723 cases,Always 'Possible',Probable,Possible,1
+723 cases,Always 'Possible',Probable,Probable,0
+Optimization subset (100),GPT-5.2 baseline (T = 0),Doubtful,Doubtful,8
+Optimization subset (100),GPT-5.2 baseline (T = 0),Doubtful,Possible,19
+Optimization subset (100),GPT-5.2 baseline (T = 0),Doubtful,Probable,8
+Optimization subset (100),GPT-5.2 baseline (T = 0),Possible,Doubtful,5
+Optimization subset (100),GPT-5.2 baseline (T = 0),Possible,Possible,37
+Optimization subset (100),GPT-5.2 baseline (T = 0),Possible,Probable,23
+Optimization subset (100),GPT-5.2 baseline (T = 0),Probable,Doubtful,0
+Optimization subset (100),GPT-5.2 baseline (T = 0),Probable,Possible,0
+Optimization subset (100),GPT-5.2 baseline (T = 0),Probable,Probable,0
+Optimization subset (100),EWACS run,Doubtful,Doubtful,23
+Optimization subset (100),EWACS run,Doubtful,Possible,12
+Optimization subset (100),EWACS run,Doubtful,Probable,0
+Optimization subset (100),EWACS run,Possible,Doubtful,13
+Optimization subset (100),EWACS run,Possible,Possible,49
+Optimization subset (100),EWACS run,Possible,Probable,3
+Optimization subset (100),EWACS run,Probable,Doubtful,0
+Optimization subset (100),EWACS run,Probable,Possible,0
+Optimization subset (100),EWACS run,Probable,Probable,0
+Optimization subset (100),Always 'Possible',Doubtful,Doubtful,0
+Optimization subset (100),Always 'Possible',Doubtful,Possible,35
+Optimization subset (100),Always 'Possible',Possible,Doubtful,0
+Optimization subset (100),Always 'Possible',Possible,Possible,65
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Doubtful,3
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Possible,11
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Probable,5
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Doubtful,5
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Possible,57
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Probable,19
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Doubtful,0
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Possible,0
+Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Probable,0
+Grid sweep sample (100),Fixed T = 0.00,Doubtful,Doubtful,8
+Grid sweep sample (100),Fixed T = 0.00,Doubtful,Possible,9
+Grid sweep sample (100),Fixed T = 0.00,Doubtful,Probable,2
+Grid sweep sample (100),Fixed T = 0.00,Possible,Doubtful,22
+Grid sweep sample (100),Fixed T = 0.00,Possible,Possible,56
+Grid sweep sample (100),Fixed T = 0.00,Possible,Probable,3
+Grid sweep sample (100),Fixed T = 0.00,Probable,Doubtful,0
+Grid sweep sample (100),Fixed T = 0.00,Probable,Possible,0
+Grid sweep sample (100),Fixed T = 0.00,Probable,Probable,0
+Grid sweep sample (100),Majority vote across temperatures,Doubtful,Doubtful,8
+Grid sweep sample (100),Majority vote across temperatures,Doubtful,Possible,9
+Grid sweep sample (100),Majority vote across temperatures,Doubtful,Probable,2
+Grid sweep sample (100),Majority vote across temperatures,Possible,Doubtful,21
+Grid sweep sample (100),Majority vote across temperatures,Possible,Possible,56
+Grid sweep sample (100),Majority vote across temperatures,Possible,Probable,4
+Grid sweep sample (100),Majority vote across temperatures,Probable,Doubtful,0
+Grid sweep sample (100),Majority vote across temperatures,Probable,Possible,0
+Grid sweep sample (100),Majority vote across temperatures,Probable,Probable,0
+Grid sweep sample (100),Cross-validated global temperature,Doubtful,Doubtful,8
+Grid sweep sample (100),Cross-validated global temperature,Doubtful,Possible,8
+Grid sweep sample (100),Cross-validated global temperature,Doubtful,Probable,3
+Grid sweep sample (100),Cross-validated global temperature,Possible,Doubtful,20
+Grid sweep sample (100),Cross-validated global temperature,Possible,Possible,58
+Grid sweep sample (100),Cross-validated global temperature,Possible,Probable,3
+Grid sweep sample (100),Cross-validated global temperature,Probable,Doubtful,0
+Grid sweep sample (100),Cross-validated global temperature,Probable,Possible,0
+Grid sweep sample (100),Cross-validated global temperature,Probable,Probable,0
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Doubtful,Doubtful,8
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Doubtful,Possible,8
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Doubtful,Probable,3
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Possible,Doubtful,20
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Possible,Possible,58
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Possible,Probable,3
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Probable,Doubtful,0
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Probable,Possible,0
+Grid sweep sample (100),Cross-validated global temperature (fold-specific weights),Probable,Probable,0
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Doubtful,Doubtful,9
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Doubtful,Possible,8
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Doubtful,Probable,2
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Possible,Doubtful,15
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Possible,Possible,63
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Possible,Probable,3
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Probable,Doubtful,0
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Probable,Possible,0
+Grid sweep sample (100),Reference-informed: highest-IWAS run,Probable,Probable,0
+Grid sweep sample (100),Always 'Possible',Doubtful,Doubtful,0
+Grid sweep sample (100),Always 'Possible',Doubtful,Possible,19
+Grid sweep sample (100),Always 'Possible',Possible,Doubtful,0
+Grid sweep sample (100),Always 'Possible',Possible,Possible,81

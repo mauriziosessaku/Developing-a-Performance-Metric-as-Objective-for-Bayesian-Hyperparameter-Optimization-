@@ -5,12 +5,15 @@
 1. results/original  - values reported in the originally submitted manuscript, recomputed and checked
                        (expert labels as recorded).
 2. results/revision  - analyses added in the revision (expert-label corrections applied).
-3. results/figures   - Online Resource Figure S9.
+3. results/robustness - classification metrics under class imbalance (majority-class baseline, balanced accuracy,
+                       macro-F1, kappa, bootstrap CIs), inference on the temperature effect (CIs, paired tests, GEE),
+                       fold-specific CV weights, and quality control of every model-output file.
+4. results/figures   - Online Resource Figure S9.
 """
 import argparse
 import os
 
-from . import figures, original, revision
+from . import figures, original, revision, robustness
 
 
 def main(argv=None):
@@ -19,6 +22,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     original.main(["--out", os.path.join(a.out, "original")])
     revision.main(["--out", os.path.join(a.out, "revision")])
+    robustness.main(["--out", os.path.join(a.out, "robustness")])
     figures.main(["--revision", os.path.join(a.out, "revision"), "--out", os.path.join(a.out, "figures")])
     print(f"\nAll outputs written to {a.out}/")
 
