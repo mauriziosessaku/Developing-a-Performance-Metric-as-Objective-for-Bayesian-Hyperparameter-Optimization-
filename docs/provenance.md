@@ -40,4 +40,4 @@ The manuscript, Section 3.5, shows that this change, not temperature, explains t
 2. **Judge ratings without the expert reasoning.** The judge ratings (`q*_likert`) were produced without the expert reasoning, because the code looked up `q{n}_reasoning` instead of `Q{n}_Reasoning` (cell 5, `parse_and_export_batch`).
 3. **Non-random optimization subset.** The 100-case optimization subset is the first 100 rows of the analysis file, not a random sample.
 4. **Totals including question 1.** The submitted manuscript reported the expert mean total including question 1 (`Result_Final_Score`), whereas the model's total excluded it. The revision uses questions 2–10 for both.
-5. **Unmatched pilot correlation.** The pilot correlation between IWAS and EWACS (r = 0.976) could not be matched to a deposited file. See `results/original/checks.csv`.
+5. **Two IWAS definitions.** The "100-case pilot dataset" of manuscript §3.3 is the EWACS optimization run, and the IWAS values reported there (mean 0.771; r = 0.976 with EWACS) are computed over questions 5 and 10 only, whereas §2.5 and the t-tests of §3.4 weight all questions. See `results/original/checks.csv`.

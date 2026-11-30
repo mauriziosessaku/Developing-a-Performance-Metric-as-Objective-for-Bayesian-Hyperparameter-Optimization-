@@ -146,11 +146,30 @@ def section34(c, grid, iwas3, iwas5, ew, base):
         c.add("3.4", f"{name}, t statistic", pub[2], t, 2)
 
 
-def section26(c, pilot, sim, ew):
-    note = ("Pilot dataset not identified; candidates: EWACS pilot (25 cases) r = {:.3f}; baseline (723) r = {:.3f}; "
-            "EWACS run (100) r = {:.3f}.")
-    rs = [stats.pearsonr(M.iwas(d), M.ewacs(d))[0] for d in (pilot, sim, ew)]
-    c.add("2.6", "Pearson r between IWAS and EWACS on the pilot dataset", 0.976, rs[0], 3, note.format(*rs))
+def section33_pilot(c, ew):
+    """Metric distributions on the 100-case EWACS run, which the manuscript calls the '100-case pilot dataset'.
+    The IWAS values there are computed over the two informative questions (5 and 10) only."""
+    note = "IWAS restricted to questions 5 and 10; with all questions the mean is {:.3f} and r = {:.3f}."
+    iw = M.iwas(ew, questions=[5, 10])
+    iw_all = M.iwas(ew)
+    for name, v, pm, ps in [("WCS", M.wcs(ew), 0.452, 0.098), ("IWAS", iw, 0.771, 0.324),
+                            ("EWACS", ew["similarity"], 0.404, 0.439)]:
+        v = np.asarray(v, float)
+        c.add("3.3", f"{name} on the 100-case EWACS run: mean", pm, v.mean(), 3,
+              note.format(np.mean(iw_all), stats.pearsonr(iw_all, ew["similarity"])[0]) if name == "IWAS" else "")
+        c.add("3.3", f"{name} on the 100-case EWACS run: SD", ps, v.std(ddof=1), 3,
+              f"Unrounded {v.std(ddof=1):.4f}; differs from the reported value in rounding only." if name == "IWAS" else "")
+    c.add("2.6/3.3", "Pearson r between IWAS and EWACS ('pilot dataset' = 100-case EWACS run)", 0.976,
+          stats.pearsonr(iw, ew["similarity"])[0], 3, "IWAS restricted to questions 5 and 10.")
+
+
+def section32_distributions(c, base):
+    c.add("3.2", "Q2: experts scored 0 (%)", 99, 100 * (base["Q2_Score"] == 0).mean(), 0)
+    d5 = base["Q5_Score"] != base["q5_score"]
+    c.add("3.2", "Q5: bidirectional disagreements (expert -1/LLM 2 or expert 2/LLM -1)", 186,
+          (d5 & base["Q5_Score"].isin([-1, 2]) & base["q5_score"].isin([-1, 2])).sum(), 0,
+          "One further disagreement involves the single expert score of 0.")
+    c.add("3.2", "Q10: LLM 0 where expert 1", 247, ((base["q10_score"] == 0) & (base["Q10_Score"] == 1)).sum(), 0)
 
 
 def main(argv=None):
@@ -166,7 +185,8 @@ def main(argv=None):
     section32(c, base)
     section33(c, sim)
     section34(c, load("grid", False), load("iwas_q2_q5_q10", False), load("iwas_q5", False), ew, base)
-    section26(c, load("ewacs_pilot", False), sim, ew)
+    section32_distributions(c, base)
+    section33_pilot(c, ew)
     df = pd.DataFrame(c.rows)
     df.to_csv(os.path.join(a.out, "checks.csv"), index=False, lineterminator="\n")
     with open(os.path.join(a.out, "original_results.json"), "w") as f:

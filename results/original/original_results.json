@@ -71,5 +71,14 @@
   "3.4 | EWACS, correctly classified (mean)": 0.588,
   "3.4 | EWACS, misclassified (mean)": -0.068,
   "3.4 | EWACS, t statistic": 9.02,
-  "2.6 | Pearson r between IWAS and EWACS on the pilot dataset": 0.969
+  "3.2 | Q2: experts scored 0 (%)": 99.0,
+  "3.2 | Q5: bidirectional disagreements (expert -1/LLM 2 or expert 2/LLM -1)": 186.0,
+  "3.2 | Q10: LLM 0 where expert 1": 247.0,
+  "3.3 | WCS on the 100-case EWACS run: mean": 0.452,
+  "3.3 | WCS on the 100-case EWACS run: SD": 0.098,
+  "3.3 | IWAS on the 100-case EWACS run: mean": 0.771,
+  "3.3 | IWAS on the 100-case EWACS run: SD": 0.325,
+  "3.3 | EWACS on the 100-case EWACS run: mean": 0.404,
+  "3.3 | EWACS on the 100-case EWACS run: SD": 0.439,
+  "2.6/3.3 | Pearson r between IWAS and EWACS ('pilot dataset' = 100-case EWACS run)": 0.976
 }

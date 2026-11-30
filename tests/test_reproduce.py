@@ -30,8 +30,8 @@ def test_tables_identical(fresh, rel):
 
 def test_published_values_reproduced(fresh):
     checks = pd.read_csv(fresh / "original" / "checks.csv")
-    # Two known differences, documented in results/original/checks.csv and in the README.
+    # Known differences, documented in results/original/checks.csv and in the README.
     assert set(checks.loc[~checks["match"], "item"]) == {
-        "Category agreement, 723 cases (Q2-Q10 totals)",
-        "Pearson r between IWAS and EWACS on the pilot dataset",
+        "Category agreement, 723 cases (Q2-Q10 totals)",   # 45.0% was the 100-case subset value; correct is 60.9%
+        "IWAS on the 100-case EWACS run: SD",                # 0.3246 reported as 0.324 (rounding)
     }

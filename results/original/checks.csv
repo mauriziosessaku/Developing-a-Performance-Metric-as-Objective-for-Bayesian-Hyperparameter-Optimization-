@@ -71,4 +71,13 @@ Table 1,Q10 Cohen's kappa,0.22,0.22,True,
 3.4,"EWACS, correctly classified (mean)",0.588,0.588,True,
 3.4,"EWACS, misclassified (mean)",-0.068,-0.068,True,
 3.4,"EWACS, t statistic",9.02,9.02,True,
-2.6,Pearson r between IWAS and EWACS on the pilot dataset,0.976,0.969,False,Pilot dataset not identified; candidates: EWACS pilot (25 cases) r = 0.969; baseline (723) r = 0.983; EWACS run (100) r = 0.981.
+3.2,Q2: experts scored 0 (%),99.0,99.0,True,
+3.2,Q5: bidirectional disagreements (expert -1/LLM 2 or expert 2/LLM -1),186.0,186.0,True,One further disagreement involves the single expert score of 0.
+3.2,Q10: LLM 0 where expert 1,247.0,247.0,True,
+3.3,WCS on the 100-case EWACS run: mean,0.452,0.452,True,
+3.3,WCS on the 100-case EWACS run: SD,0.098,0.098,True,
+3.3,IWAS on the 100-case EWACS run: mean,0.771,0.771,True,IWAS restricted to questions 5 and 10; with all questions the mean is 0.788 and r = 0.981.
+3.3,IWAS on the 100-case EWACS run: SD,0.324,0.325,False,Unrounded 0.3246; differs from the reported value in rounding only.
+3.3,EWACS on the 100-case EWACS run: mean,0.404,0.404,True,
+3.3,EWACS on the 100-case EWACS run: SD,0.439,0.439,True,
+2.6/3.3,Pearson r between IWAS and EWACS ('pilot dataset' = 100-case EWACS run),0.976,0.976,True,IWAS restricted to questions 5 and 10.

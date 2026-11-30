@@ -55,9 +55,13 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | §3.7, Online Resource Table S10 (cosine vs score concordance) | `results/revision/semantic_vs_logical.csv` |
 | Online Resource Figure S9 | `results/figures/FigureS9_best_of_k.png` |
 
-`results/original/checks.csv` compares 73 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 71 match. The two that differ are explained in the file:
+`results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
 - The 723-case category agreement had been reported as 45.0%, which is the value of the 100-case subset; the correct value is 60.9%.
-- A pilot correlation (r = 0.976) could not be matched to a deposited dataset.
+- One standard deviation (0.3246) was reported as 0.324, a rounding difference.
+
+The checks also record two definitions that the manuscript did not state explicitly:
+- The "100-case pilot dataset" of §3.3 is the EWACS optimization run, and the IWAS values there (mean 0.771; r = 0.976 with EWACS) are computed over questions 5 and 10 only.
+- The expert mean total of 2.51 includes question 1.
 
 ## Data
 
