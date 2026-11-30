@@ -33,10 +33,11 @@ This repository contains the data, model outputs and code for the study. The man
 - **The rise from 45% to 72% in the EWACS optimization run was not a temperature effect.** In that run, each case was evaluated once, at the temperature proposed by the optimizer. Post hoc decomposition attributes the difference to question 2 (temporal plausibility):
   - The prompt used in the optimization runs differed from the baseline prompt in several respects, including a reworded question 2 instruction. Under that prompt, the model scored "do not know" when the dates did not establish the sequence of events, as the experts did. The design cannot separate the rewording from the other prompt changes; that needs a controlled comparison.
   - The effect was the same at T < 0.1 and at T > 1.
-  - The 100 cases (the first 100 cases of the analysis file) were not representative: baseline agreement in these cases was 45.0%, versus 63.4% in the other 623.
+  - The 100 randomly assigned cases were not representative: baseline agreement in these cases was 45.0%, versus 63.4% in the other 623.
 - **Choosing among temperature runs helps only when the expert answer is known.**
   - Reference-informed selection reaches 72% on the grid sample.
   - Label-free policies (a fixed temperature, a cross-validated global temperature, or a majority vote) reach 63–66%.
+- **Entropy is not importance.** Entropy weighting gives question 2 only 5.6% of the weight, because the experts almost always answered it the same way. Yet if the model had answered question 2 as the experts did, 35% of its category errors would have been resolved (60.9% → 74.7%). Giving the expert answers on questions 5 and 10, which carry 87.5% of the weight, would have raised agreement only to 64.9%. Correcting question 10 alone would have lowered agreement, because its errors offset those of question 2. Entropy measures how variable the reference is, not how much a question matters for the final classification. See `results/robustness/question_influence.csv` and manuscript §3.8 and Table 3.
 - **Metric development.** EWACS (Entropy-Weighted Agreement and Cosine Similarity Score) concentrates the objective on the informative Naranjo questions (5 and 10) and is a suitable Gaussian-process objective. Reasoning cosine similarity is a semantic, not a logical, measure: 27% of score-discordant question 5 pairs had cosines at or above the median of concordant pairs.
 
 ## Reproduce the results (about one minute)
@@ -68,6 +69,7 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | Online Resource Figure S9 | `results/figures/FigureS9_best_of_k.png` |
 | Majority-class baseline, balanced accuracy, macro-F1, κ, confusion matrices, bootstrap CIs (Online Resource Tables S11–S12) | `results/robustness/classification_metrics.csv`, `confusion_matrices.csv`, `question_constant_baseline.csv` |
 | Temperature effect with uncertainty: slope CIs, Cochran's Q, GEE, paired comparisons with T = 0 (Online Resource Table S13) | `results/robustness/temperature_inference.csv`, `grid_paired_vs_T0.csv` |
+| §3.8 and Table 3: entropy weight versus influence of each question on the final classification | `results/robustness/question_influence.csv` |
 | Quality control of every model-output file (missing, invalid or unparsed scores, API errors) | `results/robustness/output_qc.csv` |
 
 `results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
