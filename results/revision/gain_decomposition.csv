@@ -1,0 +1,10 @@
+question,agree_expert_baseline,agree_expert_ewacs_run,category_agree_baseline_plus_this_q_from_ewacs_run,category_agree_ewacs_run_with_this_q_from_baseline
+Q2,0.46,0.84,0.66,0.44
+Q3,0.83,0.96,0.46,0.67
+Q4,1.0,1.0,0.45,0.72
+Q5,0.7,0.7,0.44,0.68
+Q6,0.97,1.0,0.45,0.73
+Q7,1.0,1.0,0.45,0.72
+Q8,1.0,1.0,0.45,0.72
+Q9,1.0,1.0,0.45,0.72
+Q10,0.83,0.89,0.42,0.72

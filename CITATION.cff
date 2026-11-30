@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article."
+title: "Optimizing Large Language Models for Causality Assessment in Pharmacovigilance: Developing a Performance Metric as Objective for Bayesian Hyperparameter Optimization"
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/mauriziosessaku/Developing-a-Performance-Metric-as-Objective-for-Bayesian-Hyperparameter-Optimization-"
+authors:
+  - family-names: Heckmann
+    given-names: Nicole Sonne
+  - family-names: Vermillet
+    given-names: Arnault-Quentin
+  - family-names: Mølgaard
+    given-names: Søren Norlin
+  - family-names: Del Castillo Suero
+    given-names: Manuela
+  - family-names: Melskens
+    given-names: Lars
+  - family-names: Ompad
+    given-names: Gerard
+  - family-names: Sessa
+    given-names: Maurizio
+    email: maurizio.sessa@sund.ku.dk
+    affiliation: "Department of Drug Design and Pharmacology, University of Copenhagen"
