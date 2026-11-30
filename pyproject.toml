@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "naranjo-bo"
+version = "1.0.0"
+description = "Reproduction code for 'Optimizing Large Language Models for Causality Assessment in Pharmacovigilance' (Drug Safety)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Maurizio Sessa", email = "maurizio.sessa@sund.ku.dk" }]
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "statsmodels>=0.14",
+    "matplotlib>=3.8",
+    "tabulate>=0.9",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+# Needed only to regenerate model outputs or to rerun the optimization notebooks (requires an OpenAI API key).
+generation = [
+    "openai>=1.60",
+    "sentence-transformers>=3.0",
+    "torch==2.6.0",
+    "gpytorch==1.13",
+    "botorch==0.12.0",
+    "optuna>=4.0",
+]
+
+[project.scripts]
+naranjo-bo-reproduce = "naranjo_bo.reproduce:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

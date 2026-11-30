@@ -1,0 +1,7 @@
+run,n_cases,questions_regenerated,q2_scored_0_pct,q2_agree_pct,q5_agree_pct,q10_agree_pct,category_agree_pct,temperature_range
+baseline,100,none,46.0,46.0,70.0,83.0,45.0,0.00-0.00
+iwas_bo_q5_100,100,Q5,46.0,46.0,67.0,83.0,47.0,0.00-2.00
+iwas_bo_q10_100,100,Q10,46.0,46.0,70.0,90.0,42.0,0.00-2.00
+iwas_bo_q2_100,100,Q2,82.0,82.0,70.0,83.0,66.0,0.01-2.00
+iwas_bo_q2_q5_q10_100,100,"Q2, Q5, Q10",84.0,84.0,69.0,90.0,68.0,0.00-2.00
+ewacs_run,100,"Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9, Q10",84.0,84.0,70.0,89.0,72.0,0.00-2.00
