@@ -500,6 +500,11 @@ def analyse_ewacs_file(ew, base, R, lines):
         R["EWACS_FILE_T_GT10_N"] = int((t > 1.0).sum())
         R["EWACS_FILE_AGREE_T_LT01"] = pct(e.loc[t < 0.1, "correct"].mean())
         R["EWACS_FILE_AGREE_T_GT10"] = pct(e.loc[t > 1.0, "correct"].mean())
+        if base is not None:
+            # baseline agreement on the same cases, split by the temperature at which the EWACS run evaluated them
+            bc_ = add_totals(base).drop_duplicates("CASE_ID").set_index("CASE_ID").loc[e["CASE_ID"].values, "correct"]
+            R["EWACS_FILE_BASE_AGREE_T_LT01"] = pct(bc_.values[(t < 0.1).values].mean())
+            R["EWACS_FILE_BASE_AGREE_T_GT10"] = pct(bc_.values[(t > 1.0).values].mean())
     base100 = None
     if base is not None:
         b = add_totals(base)

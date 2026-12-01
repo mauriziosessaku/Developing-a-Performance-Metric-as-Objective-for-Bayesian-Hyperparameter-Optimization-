@@ -21,7 +21,7 @@ The cell numbers refer to `notebooks/naranjo_bo_pipeline.ipynb`, counted from 0.
 | 10. EWACS Bayesian optimization (pilot 25; run 100) | `ewacs_bo_pilot_25.csv`, `ewacs_bo_run_100.csv` | `notebooks/ewacs_bo_run.ipynb` (prompts: cell 6; loop: cell 12; run on the first 100 cases: cell 13). Its printed log matches `ewacs_bo_run_100.csv` for all 100 cases. The pilot code is not available. | run 100: in repo; pilot: missing |
 | 11. CWCS re-runs: phase 2, within-case E1, Q5-only E2, GP and TPE on new data | `bo_cwcs_outputs/…` | notebook cells 112–171 | in repo; outputs not deposited |
 | 12. Original results (Table 1, §3.2–3.4) | `results/original/` | `src/naranjo_bo/original.py` | offline |
-| 13. Revision analyses (§3.2, §3.5–3.7, Table 2, Tables S8–S10, Figure S9) | `results/revision/`, `results/figures/` | `src/naranjo_bo/revision.py`, `figures.py` | offline |
+| 13. Revision analyses (§3.2, §3.4, §4.6, and further analyses not reported in the manuscript) | `results/revision/`, `results/figures/` | `src/naranjo_bo/revision.py`, `figures.py` | offline |
 
 ## Prompts
 

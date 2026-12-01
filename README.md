@@ -12,7 +12,7 @@ This repository contains the data, model outputs and code for the study. The man
 - the baseline agreement analyses;
 - the IWAS and EWACS experiments;
 - the phase 1 grid sweep;
-- the analyses added in the revision, including the robustness analyses.
+- the post hoc analyses added in the revision.
 
 **What it does not rebuild:** the CWCS experiments reported in §3.4 and Online Resource Figures S4–S8, because their outputs are not deposited. See [Scope of the reproduction](#scope-of-the-reproduction).
 
@@ -55,17 +55,20 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | Manuscript item | Output |
 |---|---|
 | Table 1 (entropy, agreement, κ) | `results/revision/results.json` (`BASE723_AGREE_Q*`, `BASE723_KAPPA_Q*`) |
-| §3.2 baseline values (60.9%, totals, correlation) | `results/revision/results.json` (`BASE723_*`) |
+| §3.2 baseline values (60.9%, totals, correlation; κ and the constant "Possible" answer) | `results/revision/results.json` (`BASE723_*`); `results/robustness/classification_metrics.csv` |
 | §3.3 WCS and IWAS values | `results/original/checks.csv` |
 | §3.4 grid sweep, IWAS, Q5-only and EWACS experiments (β, p, χ², t-tests) | `results/original/checks.csv` |
-| §3.5 and Table 2 (source of the 45% → 72% difference) | `results/revision/gain_decomposition.csv`, `runs_comparison.csv`, `results.json` |
-| §3.6, Online Resource Tables S8–S9 (fixed temperatures, label-free policies, by category) | `results/revision/grid_by_temperature.csv`, `grid_by_category.csv`, `grid_best_of_k.csv` |
-| §3.7, Online Resource Table S10 (cosine vs score concordance) | `results/revision/semantic_vs_logical.csv` |
-| Online Resource Figure S9 | `results/figures/FigureS9_best_of_k.png` |
-| Majority-class baseline, balanced accuracy, macro-F1, κ, confusion matrices, bootstrap CIs (Online Resource Tables S11–S12) | `results/robustness/classification_metrics.csv`, `confusion_matrices.csv`, `question_constant_baseline.csv` |
-| Temperature effect with uncertainty: slope CIs, Cochran's Q, GEE, paired comparisons with T = 0 (Online Resource Table S13) | `results/robustness/temperature_inference.csv`, `grid_paired_vs_T0.csv` |
-| §3.8 and Table 3: entropy weight versus influence of each question on the final classification | `results/robustness/question_influence.csv` |
+| §3.4 EWACS run vs. baseline by evaluated temperature (T < 0.1, T > 1.0) | `results/revision/results.json` (`EWACS_FILE_*`) |
+| §3.4 question 2 agreement, baseline vs. EWACS run | `results/revision/gain_decomposition.csv` |
+| §3.4 temperature sensitivity by expert category (grid sweep) | `results/revision/grid_by_category.csv` |
+| §4.6 reasoning cosine vs. score concordance | `results/revision/semantic_vs_logical.csv` |
 | Quality control of every model-output file (missing, invalid or unparsed scores, API errors) | `results/robustness/output_qc.csv` |
+
+**Further analyses, not reported in the revised manuscript:**
+- chance-corrected and class-balanced metrics with bootstrap CIs (`results/robustness/`);
+- paired temperature analyses (`temperature_inference.csv`, `grid_paired_vs_T0.csv`);
+- label-free selection policies (`results/revision/grid_*`);
+- the influence of each question on the final classification (`question_influence.csv`).
 
 `results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
 - The 723-case category agreement had been reported as 45.0%, which is the value of the 100-case subset; the correct value is 60.9%.
@@ -108,7 +111,7 @@ src/naranjo_bo/       reproduction package
   prompts.py          verbatim prompts, generated from the notebook by scripts/extract_prompts.py
   original.py         recomputes and checks the originally reported values
   revision.py         post hoc analyses added in the revision
-  figures.py          Online Resource Figure S9
+  figures.py          best-of-k figure (further analyses)
   reproduce.py        runs all of the above
 scripts/              generate_baseline.py (API), extract_prompts.py, prepare_deposit.py
 results/              outputs of `make reproduce` (committed; tests check they are reproduced exactly)
@@ -121,10 +124,10 @@ tests/                pytest suite run by `make test` and by CI
 ## Scope of the reproduction
 
 Rebuilt offline:
-- Table 1 and Table 2;
-- §3.2, §3.3 and §3.5–3.7;
+- Table 1;
+- §3.2 and §3.3;
 - the grid-sweep, IWAS and EWACS results of §3.4;
-- Online Resource Tables S8–S13 and Figure S9.
+- the cosine analysis in §4.6.
 
 Not rebuilt offline:
 - the CWCS experiments of §3.4: phase 2, the within-case experiment on 25 cases, the question 5-only experiment on 723 cases, and the GP and TPE re-runs;
