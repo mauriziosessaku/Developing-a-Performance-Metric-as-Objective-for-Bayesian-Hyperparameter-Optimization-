@@ -34,7 +34,7 @@ FILES = {
         "Baseline run, one row per case and question: cosine, dot product, Euclidean and Manhattan distances, rating."),
     "test_100_temp.xlsx": (
         "model_outputs/ewacs_bo_run_100.csv",
-        "EWACS Bayesian-optimization run: first 100 cases of the analysis file, each evaluated once at the temperature "
+        "EWACS Bayesian-optimization run: first 100 cases of the analysis file (randomly assigned positions, per the study protocol), each evaluated once at the temperature "
         "proposed by the optimizer; all nine questions regenerated with the revised prompt."),
     "test_25_temp.xlsx": (
         "model_outputs/ewacs_bo_pilot_25.csv",
