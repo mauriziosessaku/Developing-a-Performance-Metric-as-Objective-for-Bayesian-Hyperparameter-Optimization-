@@ -27,7 +27,8 @@ def test_json_outputs_identical(fresh, rel):
                                  "revision/gain_decomposition.csv", "revision/semantic_vs_logical.csv",
                                  "robustness/classification_metrics.csv", "robustness/confusion_matrices.csv",
                                  "robustness/temperature_inference.csv", "robustness/grid_paired_vs_T0.csv",
-                                 "robustness/question_constant_baseline.csv", "robustness/output_qc.csv"])
+                                 "robustness/question_constant_baseline.csv", "robustness/output_qc.csv",
+                                 "robustness/question_influence.csv"])
 def test_tables_identical(fresh, rel):
     pd.testing.assert_frame_equal(pd.read_csv(fresh / rel), pd.read_csv(RESULTS / rel))
 

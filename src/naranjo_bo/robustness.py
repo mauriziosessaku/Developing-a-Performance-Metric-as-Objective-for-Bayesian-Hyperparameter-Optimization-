@@ -1,5 +1,5 @@
-"""Robustness analyses added before resubmission (manuscript Sections 2.8, 3.2, 3.4, 3.6; Online Resource Tables
-S11-S13). Offline; expert-label corrections applied.
+"""Robustness analyses added before resubmission (manuscript Sections 2.8, 3.2, 3.4, 3.6, 3.8 and Table 3; Online
+Resource Tables S11-S13). Offline; expert-label corrections applied.
 
   A. Classification performance under class imbalance: accuracy, majority-class ('always Possible') accuracy,
      balanced accuracy, macro-F1, Cohen's kappa (unweighted and linear-weighted), recall per category, confusion
@@ -12,8 +12,9 @@ S11-S13). Offline; expert-label corrections applied.
      cases whose output varies across temperatures, and a cluster-bootstrap CI for the range across temperatures.
      Intervals are not adjusted for multiple comparisons.
   C. Cross-validated global temperature with entropy weights recomputed on the training folds only.
-  D. Quality control of every model-output file: missing scores, scores outside the allowed set, API-error text and
-     disagreement between the parsed score and a score stated in the reasoning.
+  D. Entropy weight versus influence on the final classification (question_influence).
+  E. Quality control of every model-output file: missing scores, scores outside the allowed set, API-error text and
+     stored reasoning that contains a 'Score:' field.
 
     python -m naranjo_bo.robustness --out results/robustness
 """
@@ -33,7 +34,8 @@ from statsmodels.stats.contingency_tables import cochrans_q, mcnemar
 
 from . import metrics as M
 from .data import load
-from .naranjo import CATEGORIES, QUESTIONS, classify
+
+from .naranjo import CATEGORIES, QUESTIONS, classify, totals
 
 SEED = 20260517
 B = 2000
@@ -299,6 +301,49 @@ def analyse_temperature(ew, runs, g, cases, temps, R, out, rng):
 
 
 # --------------------------------------------------------------------------- D
+def question_influence(R, out):
+    """Entropy weight versus influence on the final classification (723 cases, baseline run).
+
+    For each question: its raw entropy and share of the IWAS weight; how often the model disagrees with the experts;
+    how often it is discordant among misclassified cases; and the change in category agreement if the model's answers on
+    that question alone are replaced by the experts' (cases newly correct, cases newly wrong, net change, and share of
+    category errors resolved). Also the same counterfactual for sets of questions."""
+    b = load("baseline")
+    H = M.STUDY_ENTROPY
+    Hs = sum(H.values())
+    e, l = totals(b)
+    ok = (classify(e) == classify(l)).to_numpy()
+    base = ok.mean()
+    rows = []
+    for q in QUESTIONS:
+        cf = b.copy()
+        cf[f"q{q}_score"] = cf[f"Q{q}_Score"]
+        e2, l2 = totals(cf)
+        ok2 = (classify(e2) == classify(l2)).to_numpy()
+        disc = (b[f"Q{q}_Score"] != b[f"q{q}_score"]).to_numpy()
+        rows.append({"question": f"Q{q}", "entropy_bits": H[q], "iwas_weight_pct": 100 * H[q] / Hs,
+                     "disagreement_pct": 100 * disc.mean(), "discordant_in_misclassified_pct": 100 * disc[~ok].mean(),
+                     "agreement_if_expert_answer_pct": 100 * ok2.mean(), "change_pp": 100 * (ok2.mean() - base),
+                     "cases_newly_correct": int((~ok & ok2).sum()), "cases_newly_wrong": int((ok & ~ok2).sum()),
+                     "category_errors_resolved_pct": 100 * (ok2.mean() - base) / (1 - base)})
+        R[f"INFL_Q{q}_CHANGE_PP"] = rnd(100 * (ok2.mean() - base), 1)
+        R[f"INFL_Q{q}_RESOLVED_PCT"] = rnd(100 * (ok2.mean() - base) / (1 - base), 1)
+        R[f"INFL_Q{q}_WEIGHT_PCT"] = rnd(100 * H[q] / Hs, 1)
+    t = pd.DataFrame(rows)
+    t.to_csv(os.path.join(out, "question_influence.csv"), index=False)
+    sets = {"Q5_Q10": [5, 10], "Q2": [2], "Q2_Q5_Q10": [2, 5, 10], "Q2_Q3_Q4_Q5_Q10": [2, 3, 4, 5, 10]}
+    for name, qs in sets.items():
+        cf = b.copy()
+        for q in qs:
+            cf[f"q{q}_score"] = cf[f"Q{q}_Score"]
+        e2, l2 = totals(cf)
+        R[f"INFL_SET_{name}_AGREE"] = rnd(100 * (classify(e2) == classify(l2)).mean(), 1)
+    R["INFL_SET_Q5_Q10_WEIGHT_PCT"] = rnd(100 * (H[5] + H[10]) / Hs, 1)
+    R["INFL_BASE_AGREE"] = rnd(100 * base, 1)
+    R["INFL_SPEARMAN_WEIGHT_VS_CHANGE"] = rnd(stats.spearmanr(t.iwas_weight_pct, t.change_pp).correlation, 2)
+    return t
+
+
 def output_qc(R, out):
     """Check every deposited model-output file before analysis: missing scores, scores outside the allowed set,
     API-error text, and stored reasoning that contains a 'Score:' field (which could indicate an unparsed reply).
@@ -340,6 +385,7 @@ def main(argv=None):
     runs = {"iwas_q2_q5_q10": load("iwas_q2_q5_q10"), "iwas_q5": load("iwas_q5")}
     clf, g, cases, temps = analyse_classification(base, ew, grid, R, a.out, rng)
     tinf, pr = analyse_temperature(ew, runs, g, cases, temps, R, a.out, rng)
+    infl = question_influence(R, a.out)
     qc = output_qc(R, a.out)
     with open(os.path.join(a.out, "results.json"), "w") as f:
         json.dump(R, f, indent=2, sort_keys=True)
