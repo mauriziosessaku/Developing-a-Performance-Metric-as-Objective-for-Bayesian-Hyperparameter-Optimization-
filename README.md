@@ -28,11 +28,10 @@ This repository contains the data, model outputs and code for the study. The man
    - the grid sweep: ten temperatures from 0 to 2 on the same 100 cases, with category agreement of 59–66%;
    - the IWAS and EWACS optimization runs (EWACS on temperature: β = 0.006, p = 0.895);
    - the CWCS re-runs with GP and TPE optimizers.
-4. **The rise from 45% to 72% is not a temperature effect.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
-   - Within the EWACS run, the cases evaluated near T = 0 improved as much as those evaluated near T = 2 (from 38% to 69%, and from 50% to 74%).
-   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were separate API runs. The baseline was a Batch API job; the EWACS run used direct calls.
-   - Their outputs differ in style even at the same temperature: for example, curly quotation marks appear in none of the 6,507 baseline answers and in about half of the optimization-run answers.
-   - The difference therefore lies between the runs, not in the temperature chosen by the optimizer.
+4. **The rise from 45% to 72% cannot be attributed to temperature alone.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
+   - The gain was of similar size for the cases evaluated near T = 0 and those evaluated near T = 2: from 38% to 69%, and from 50% to 74%.
+   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were performed at different times. The baseline was a Batch API job; the EWACS run used direct calls.
+   - The difference therefore likely reflects updates to the model served under the `gpt-5.2` alias between the runs, in addition to any contribution of temperature.
 5. **EWACS is a workable objective** for Gaussian-process Bayesian optimization of LLM hyperparameters on spontaneous reports.
 
 ## Reproduce the results (about one minute)
