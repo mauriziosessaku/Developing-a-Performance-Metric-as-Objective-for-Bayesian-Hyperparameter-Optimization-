@@ -587,7 +587,7 @@ def analyse_gain_decomposition(ew, base, R, lines, out):
 
 # --------------------------------------------------------------------------
 # H. Phase 1 grid sweep: 100 cases x 10 temperatures, questions 2, 5, 10 regenerated
-#    with the optimization prompt; the other questions are taken from the baseline run
+#    in a separate run; the other questions are taken from the baseline run
 #    (as in the IWAS experiments). Selection metric for reference-informed choice: IWAS.
 # --------------------------------------------------------------------------
 def analyse_grid(grid, base, R, lines, out):
@@ -708,7 +708,7 @@ def analyse_grid(grid, base, R, lines, out):
                          ("reference_informed_iwas", "_ORACLE")):
             R[P_ + key] = pct(rr_[col])
         R[P_ + "_SD"] = rnd(rr_["mean_within_case_SD_total"], 2)
-    lines += ["## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated with the optimization prompt; other questions from baseline)",
+    lines += ["## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated in a separate run; other questions from baseline)",
               f"- {len(cases)} cases x {len(temps)} temperatures; baseline (same cases) category agreement {R['GRID_BASE_AGREE']}%, "
               f"baseline Q2=0 share {R['GRID_BASE_Q2_ZERO']}%, Doubtful {R['GRID_DOUBTFUL_PCT']}%",
               per_t.drop(columns=["q2_agree"]).round(3).to_markdown(index=False),

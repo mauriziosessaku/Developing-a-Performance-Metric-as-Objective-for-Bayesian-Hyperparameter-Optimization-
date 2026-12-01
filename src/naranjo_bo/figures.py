@@ -31,7 +31,7 @@ def figure_s9(revision_dir, out):
     ax.plot(b.k, y, color=SERIES, lw=2, marker="o", ms=5, mec="white", mew=1.2, zorder=3)
     refs = [(R["GRID_CV_GLOBAL_T_AGREE"], f"Cross-validated global T ({R['GRID_CV_GLOBAL_T_AGREE']:.1f}%)"),
             (R["GRID_MV_AGREE"], f"Majority vote ({R['GRID_MV_AGREE']:.1f}%)"),
-            (R["GRID_BASE_AGREE"], f"Baseline prompt, T = 0 ({R['GRID_BASE_AGREE']:.1f}%)")]
+            (R["GRID_BASE_AGREE"], f"Baseline run, T = 0 ({R['GRID_BASE_AGREE']:.1f}%)")]
     for v, lab in refs:
         ax.axhline(v, color=INK2, lw=1, ls=(0, (4, 3)))
         ax.text(b.k.max() + 0.35, v, lab, va="center", ha="left", fontsize=7.5, color=INK)

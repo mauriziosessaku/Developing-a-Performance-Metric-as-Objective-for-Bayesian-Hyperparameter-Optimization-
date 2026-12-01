@@ -35,14 +35,14 @@ FILES = {
     "test_100_temp.xlsx": (
         "model_outputs/ewacs_bo_run_100.csv",
         "EWACS Bayesian-optimization run: first 100 cases of the analysis file (randomly assigned positions, per the study protocol), each evaluated once at the temperature "
-        "proposed by the optimizer; all nine questions regenerated with the revised prompt."),
+        "proposed by the optimizer; all nine questions regenerated with the baseline prompts (notebooks/ewacs_bo_run.ipynb)."),
     "test_25_temp.xlsx": (
         "model_outputs/ewacs_bo_pilot_25.csv",
         "EWACS pilot run on 25 cases (same layout as ewacs_bo_run_100)."),
     "phase1_grid_sweep.xlsx": (
         "model_outputs/iwas_grid_sweep_100x10.csv",
         "Phase 1 grid sweep: 100 cases (random sample, seed 42) x 10 temperatures in [0, 2]; Q2, Q5 and Q10 "
-        "regenerated with the revised prompt, other questions from the baseline run."),
+        "regenerated (prompt version not documented), other questions from the baseline run."),
     "q2_5_10_iwas.xlsx": (
         "model_outputs/iwas_bo_q2_q5_q10_100.csv",
         "IWAS Bayesian-optimization run on Q2, Q5 and Q10 (same 100 cases as the EWACS run)."),

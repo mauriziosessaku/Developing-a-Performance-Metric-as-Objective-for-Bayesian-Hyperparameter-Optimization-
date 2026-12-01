@@ -22,31 +22,18 @@ This repository contains the data, model outputs and code for the study. The man
 
 ## What the study found (revised version)
 
-1. **The metric-driven workflow identified the question that limited performance.** Bayesian optimization did not find a better temperature. The evaluation pipeline did, however, locate question 2 (temporal plausibility) as the main source of disagreement with the experts. With the revised prompt used in the optimization runs:
-   - **Optimization subset (100 cases).**
-     - Category agreement rose from 45.0% to 72.0%, and κ from 0.07 to 0.41.
-     - Recall of Doubtful cases rose from 22.9% to 65.7%.
-     - The EWACS run exceeded a constant "Possible" answer on the same cases (65.0%).
-     - The change was the same at T < 0.1 and at T > 1.
-   - **Grid sweep sample (100 cases, random draw with seed 42), both prompts at T = 0.**
-     - κ rose from 0.08 to 0.14.
-     - Recall of Doubtful cases rose from 15.8% to 42.1%.
-     - Raw agreement rose from 60.0% to 64.0%.
-   - **Caveats.** The revised prompt changed more than the question 2 wording. The randomly assigned optimization subset was also not representative: its baseline agreement was 45.0%, against 63.4% in the other 623 cases. The prompt effect therefore needs a controlled comparison.
-2. **Temperature brought no systematic benefit, so a fixed setting suffices.** This held across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, for temperatures from 0 to 2. It does not prove that the effect is zero:
-   - Across ten fixed temperatures on the same 100 cases, category agreement was 59–66% (Cochran's Q, p = 0.54).
-   - Paired differences from T = 0 were −5 to +2 percentage points, with 95% CIs from −12 to +7.
-   - Choosing among temperature runs reaches 72% only when the expert answer is known. Label-free policies (a fixed temperature, a cross-validated global temperature, or a majority vote) reach 63–66%.
-3. **GPT-5.2 exceeded the biomedical LLMs of prior work on every Naranjo question.** Question-level agreement at T = 0 on the 723 cases was 63.9–100%: 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). With the baseline prompt, agreement on the overall causality category was modest:
-   - 60.9% (κ = 0.09), below the 79.4% of a constant "Possible" answer in this imbalanced reference;
-   - the constant answer, however, has κ = 0 and never identifies a Doubtful case;
-   - chance-corrected and class-balanced metrics are in `results/robustness/`.
-4. **EWACS is a workable Gaussian-process objective, and developing it showed that entropy is not importance.** EWACS (Entropy-Weighted Agreement and Cosine Similarity Score) concentrates the objective on the questions whose expert answers vary.
-   - **Question 2 has low entropy but high influence.** It receives only 5.6% of the weight, because the experts almost always answered it the same way. Yet if the model had answered question 2 as the experts did, 35% of its category errors would have been resolved (60.9% → 74.7%).
-   - **Questions 5 and 10 have high entropy but little influence.** Giving the expert answers on these two questions, which carry 87.5% of the weight, would raise agreement only to 64.9%.
-   - **Correcting question 10 alone would lower agreement,** because its errors offset those of question 2.
-   - **Reasoning cosine similarity is a semantic measure, not a logical one.** 27% of score-discordant question 5 pairs had cosines at or above the median of concordant pairs.
-   - See `results/robustness/question_influence.csv` and manuscript §3.8 and Table 3.
+1. **GPT-5.2 at baseline (T = 0, 723 cases).** Agreement with the experts on individual Naranjo questions was 63.9–100%, including 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). These values are higher than those reported for biomedical LLMs in prior work. Agreement on the overall causality category was 60.9% (κ = 0.09). The experts classified 79.4% of cases as Possible, so a constant "Possible" answer would agree more often, although it would never identify a Doubtful case.
+2. **Entropy identified the informative questions.** Questions 5 and 10 carry most of the information in the expert reference. Questions 6–9 carry none, because the experts gave every case the same score.
+3. **Temperature had no systematic effect on agreement.** This held in all of the following:
+   - the grid sweep: ten temperatures from 0 to 2 on the same 100 cases, with category agreement of 59–66%;
+   - the IWAS and EWACS optimization runs (EWACS on temperature: β = 0.006, p = 0.895);
+   - the CWCS re-runs with GP and TPE optimizers.
+4. **The rise from 45% to 72% is not a temperature effect.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
+   - Within the EWACS run, the cases evaluated near T = 0 improved as much as those evaluated near T = 2 (from 38% to 69%, and from 50% to 74%).
+   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were separate API runs. The baseline was a Batch API job; the EWACS run used direct calls.
+   - Their outputs differ in style even at the same temperature: for example, curly quotation marks appear in none of the 6,507 baseline answers and in about half of the optimization-run answers.
+   - The difference therefore lies between the runs, not in the temperature chosen by the optimizer.
+5. **EWACS is a workable objective** for Gaussian-process Bayesian optimization of LLM hyperparameters on spontaneous reports.
 
 ## Reproduce the results (about one minute)
 
@@ -103,8 +90,11 @@ FAERS data are public (US FDA). MedDRA and WHO ATC files are not redistributed b
 
 ## Regenerating model outputs (requires an OpenAI API key)
 
-- **Baseline run:** `python scripts/generate_baseline.py --help`. This uses the Batch API with the verbatim prompts in `src/naranjo_bo/prompts.py`. Model outputs are not deterministic, and the `gpt-5.2` alias may point to a newer snapshot (the study used `gpt-5.2-2025-12-11`), so a rerun will not reproduce the stored outputs exactly. That is why the outputs are deposited.
-- **Optimization experiments:** these are in `notebooks/naranjo_bo_pipeline.ipynb`.
+- **Baseline run:** `python scripts/generate_baseline.py --help`. This uses the Batch API with the verbatim prompts in `src/naranjo_bo/prompts.py`. Model outputs are not deterministic, and the `gpt-5.2` alias may point to a newer snapshot, so a rerun will not reproduce the stored outputs exactly. The deposited files do not record the snapshot that answered the baseline batch; a later run in the notebook (cell 69) reports `gpt-5.2-2025-12-11`. That is why the outputs are deposited.
+- **Optimization experiments:**
+  - The EWACS run is in `notebooks/ewacs_bo_run.ipynb`. Its printed log matches the deposited file for all 100 cases (case, temperature and EWACS value).
+  - The CWCS re-runs are in `notebooks/naranjo_bo_pipeline.ipynb`.
+  - The code for the IWAS runs and for the grid sweep is not available.
 - **Which code produced which file:** [`docs/provenance.md`](docs/provenance.md) maps each deposited output to the notebook cells that produced it and lists the steps whose code is not yet in this repository.
 
 ## Repository structure
@@ -122,7 +112,7 @@ src/naranjo_bo/       reproduction package
   reproduce.py        runs all of the above
 scripts/              generate_baseline.py (API), extract_prompts.py, prepare_deposit.py
 results/              outputs of `make reproduce` (committed; tests check they are reproduced exactly)
-notebooks/            original analysis notebooks (model calls, Bayesian optimization, figures)
+notebooks/            original analysis notebooks (model calls, EWACS run, CWCS re-runs, figures)
 figures/              figures from the original submission
 docs/provenance.md    which code produced which output; known gaps
 tests/                pytest suite run by `make test` and by CI

@@ -39,15 +39,15 @@ Optimization subset (100),Always 'Possible',Doubtful,Doubtful,0
 Optimization subset (100),Always 'Possible',Doubtful,Possible,35
 Optimization subset (100),Always 'Possible',Possible,Doubtful,0
 Optimization subset (100),Always 'Possible',Possible,Possible,65
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Doubtful,3
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Possible,11
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Doubtful,Probable,5
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Doubtful,5
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Possible,57
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Possible,Probable,19
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Doubtful,0
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Possible,0
-Grid sweep sample (100),"GPT-5.2 baseline (T = 0, baseline prompt)",Probable,Probable,0
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Doubtful,Doubtful,3
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Doubtful,Possible,11
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Doubtful,Probable,5
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Possible,Doubtful,5
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Possible,Possible,57
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Possible,Probable,19
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Probable,Doubtful,0
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Probable,Possible,0
+Grid sweep sample (100),GPT-5.2 baseline run (T = 0),Probable,Probable,0
 Grid sweep sample (100),Fixed T = 0.00,Doubtful,Doubtful,8
 Grid sweep sample (100),Fixed T = 0.00,Doubtful,Possible,9
 Grid sweep sample (100),Fixed T = 0.00,Doubtful,Probable,2

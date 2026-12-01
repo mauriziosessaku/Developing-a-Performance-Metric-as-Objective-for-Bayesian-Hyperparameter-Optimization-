@@ -8,7 +8,7 @@
 | Optimization subset (100) | GPT-5.2 baseline (T = 0)                                   |     0.45   |              0.3989 |     0.4725 |  0.0686 |           0.0987 |
 | Optimization subset (100) | EWACS run                                                  |     0.72   |              0.7055 |     0.7128 |  0.4136 |           0.4262 |
 | Optimization subset (100) | Always 'Possible'                                          |     0.65   |              0.5    |     0.3939 |  0      |           0      |
-| Grid sweep sample (100)   | GPT-5.2 baseline (T = 0, baseline prompt)                  |     0.6    |              0.4308 |     0.4937 |  0.0783 |           0.0617 |
+| Grid sweep sample (100)   | GPT-5.2 baseline run (T = 0)                               |     0.6    |              0.4308 |     0.4937 |  0.0783 |           0.0617 |
 | Grid sweep sample (100)   | Fixed T = 0.00                                             |     0.64   |              0.5562 |     0.5468 |  0.1357 |           0.108  |
 | Grid sweep sample (100)   | Majority vote across temperatures                          |     0.64   |              0.5562 |     0.5502 |  0.1396 |           0.1159 |
 | Grid sweep sample (100)   | Cross-validated global temperature                         |     0.66   |              0.5686 |     0.5648 |  0.1752 |           0.1265 |
