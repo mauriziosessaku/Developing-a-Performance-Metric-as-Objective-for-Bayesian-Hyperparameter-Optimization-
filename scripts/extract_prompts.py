@@ -44,7 +44,7 @@ def render():
     lines.append("# LLM-as-judge rating of reasoning alignment (baseline run; notebook cell 5)")
     lines.append(f"LIKERT_INSTRUCTION = {base['LIKERT_INSTRUCTION']!r}")
     lines.append("")
-    lines.append("# Revised prompts used in the optimization experiments (notebook cell 64)")
+    lines.append("# Shortened prompts used in the CWCS re-runs (notebook cell 64)")
     lines.append(f"REVISED_PROMPTS = {rev['PROMPTS']!r}")
     lines.append("")
     lines.append(f"ALLOWED_SCORES = {rev['NARANJO_ALLOWED_SCORES']!r}")

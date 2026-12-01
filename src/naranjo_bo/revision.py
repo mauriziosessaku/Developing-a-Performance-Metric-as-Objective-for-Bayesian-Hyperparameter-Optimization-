@@ -500,6 +500,11 @@ def analyse_ewacs_file(ew, base, R, lines):
         R["EWACS_FILE_T_GT10_N"] = int((t > 1.0).sum())
         R["EWACS_FILE_AGREE_T_LT01"] = pct(e.loc[t < 0.1, "correct"].mean())
         R["EWACS_FILE_AGREE_T_GT10"] = pct(e.loc[t > 1.0, "correct"].mean())
+        if base is not None:
+            # baseline agreement on the same cases, split by the temperature at which the EWACS run evaluated them
+            bc_ = add_totals(base).drop_duplicates("CASE_ID").set_index("CASE_ID").loc[e["CASE_ID"].values, "correct"]
+            R["EWACS_FILE_BASE_AGREE_T_LT01"] = pct(bc_.values[(t < 0.1).values].mean())
+            R["EWACS_FILE_BASE_AGREE_T_GT10"] = pct(bc_.values[(t > 1.0).values].mean())
     base100 = None
     if base is not None:
         b = add_totals(base)
@@ -587,7 +592,7 @@ def analyse_gain_decomposition(ew, base, R, lines, out):
 
 # --------------------------------------------------------------------------
 # H. Phase 1 grid sweep: 100 cases x 10 temperatures, questions 2, 5, 10 regenerated
-#    with the optimization prompt; the other questions are taken from the baseline run
+#    in a separate run; the other questions are taken from the baseline run
 #    (as in the IWAS experiments). Selection metric for reference-informed choice: IWAS.
 # --------------------------------------------------------------------------
 def analyse_grid(grid, base, R, lines, out):
@@ -708,7 +713,7 @@ def analyse_grid(grid, base, R, lines, out):
                          ("reference_informed_iwas", "_ORACLE")):
             R[P_ + key] = pct(rr_[col])
         R[P_ + "_SD"] = rnd(rr_["mean_within_case_SD_total"], 2)
-    lines += ["## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated with the optimization prompt; other questions from baseline)",
+    lines += ["## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated in a separate run; other questions from baseline)",
               f"- {len(cases)} cases x {len(temps)} temperatures; baseline (same cases) category agreement {R['GRID_BASE_AGREE']}%, "
               f"baseline Q2=0 share {R['GRID_BASE_Q2_ZERO']}%, Doubtful {R['GRID_DOUBTFUL_PCT']}%",
               per_t.drop(columns=["q2_agree"]).round(3).to_markdown(index=False),

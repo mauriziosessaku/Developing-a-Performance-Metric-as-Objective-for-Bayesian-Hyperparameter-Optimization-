@@ -178,7 +178,7 @@ def analyse_classification(base, ew, grid, R, out, rng):
     add("Optimization subset (100)", "Always 'Possible'", ys, np.array(["Possible"] * len(ys), dtype=object))
     g, cases, temps, yg, preds = grid_predictions(base, grid)
     bg = base.set_index("CASE_ID").loc[cases].reset_index()
-    add("Grid sweep sample (100)", "GPT-5.2 baseline (T = 0, baseline prompt)", yg, classes(bg, "q"))
+    add("Grid sweep sample (100)", "GPT-5.2 baseline run (T = 0)", yg, classes(bg, "q"))
     for name in ["Fixed T = 0.00", "Majority vote across temperatures", "Cross-validated global temperature",
                  "Cross-validated global temperature (fold-specific weights)", "Reference-informed: highest-IWAS run"]:
         add("Grid sweep sample (100)", name, yg, preds[name])

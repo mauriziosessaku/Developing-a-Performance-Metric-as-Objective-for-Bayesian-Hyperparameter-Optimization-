@@ -47,7 +47,7 @@ Entropy weights (bits): Q2 0.077, Q3 0.079, Q4 0.015, Q5 0.751, Q6 0.000, Q7 0.0
 - Category agreement: T<0.1 37.8% -> 68.9%; T>1 50.0% -> 74.0%
 - Subset representativeness: baseline agreement other 623 cases 63.4%; Doubtful 35.0% in subset vs 20.5% overall; hypergeometric P(subset agreement this low | random draw) = 4.0e-04
 
-## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated with the optimization prompt; other questions from baseline)
+## H. Phase 1 grid sweep (Q2, Q5, Q10 regenerated in a separate run; other questions from baseline)
 - 100 cases x 10 temperatures; baseline (same cases) category agreement 60.0%, baseline Q2=0 share 62.0%, Doubtful 19.0%
 |   temperature |   category_agreement |   q2_zero |   mean_iwas |   q5_agree |   q10_agree |
 |--------------:|---------------------:|----------:|------------:|-----------:|------------:|

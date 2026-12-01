@@ -12,7 +12,7 @@ This repository contains the data, model outputs and code for the study. The man
 - the baseline agreement analyses;
 - the IWAS and EWACS experiments;
 - the phase 1 grid sweep;
-- the analyses added in the revision, including the robustness analyses.
+- the post hoc analyses added in the revision.
 
 **What it does not rebuild:** the CWCS experiments reported in §3.4 and Online Resource Figures S4–S8, because their outputs are not deposited. See [Scope of the reproduction](#scope-of-the-reproduction).
 
@@ -22,31 +22,17 @@ This repository contains the data, model outputs and code for the study. The man
 
 ## What the study found (revised version)
 
-1. **The metric-driven workflow identified the question that limited performance.** Bayesian optimization did not find a better temperature. The evaluation pipeline did, however, locate question 2 (temporal plausibility) as the main source of disagreement with the experts. With the revised prompt used in the optimization runs:
-   - **Optimization subset (100 cases).**
-     - Category agreement rose from 45.0% to 72.0%, and κ from 0.07 to 0.41.
-     - Recall of Doubtful cases rose from 22.9% to 65.7%.
-     - The EWACS run exceeded a constant "Possible" answer on the same cases (65.0%).
-     - The change was the same at T < 0.1 and at T > 1.
-   - **Grid sweep sample (100 cases, random draw with seed 42), both prompts at T = 0.**
-     - κ rose from 0.08 to 0.14.
-     - Recall of Doubtful cases rose from 15.8% to 42.1%.
-     - Raw agreement rose from 60.0% to 64.0%.
-   - **Caveats.** The revised prompt changed more than the question 2 wording. The randomly assigned optimization subset was also not representative: its baseline agreement was 45.0%, against 63.4% in the other 623 cases. The prompt effect therefore needs a controlled comparison.
-2. **Temperature brought no systematic benefit, so a fixed setting suffices.** This held across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, for temperatures from 0 to 2. It does not prove that the effect is zero:
-   - Across ten fixed temperatures on the same 100 cases, category agreement was 59–66% (Cochran's Q, p = 0.54).
-   - Paired differences from T = 0 were −5 to +2 percentage points, with 95% CIs from −12 to +7.
-   - Choosing among temperature runs reaches 72% only when the expert answer is known. Label-free policies (a fixed temperature, a cross-validated global temperature, or a majority vote) reach 63–66%.
-3. **GPT-5.2 exceeded the biomedical LLMs of prior work on every Naranjo question.** Question-level agreement at T = 0 on the 723 cases was 63.9–100%: 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). With the baseline prompt, agreement on the overall causality category was modest:
-   - 60.9% (κ = 0.09), below the 79.4% of a constant "Possible" answer in this imbalanced reference;
-   - the constant answer, however, has κ = 0 and never identifies a Doubtful case;
-   - chance-corrected and class-balanced metrics are in `results/robustness/`.
-4. **EWACS is a workable Gaussian-process objective, and developing it showed that entropy is not importance.** EWACS (Entropy-Weighted Agreement and Cosine Similarity Score) concentrates the objective on the questions whose expert answers vary.
-   - **Question 2 has low entropy but high influence.** It receives only 5.6% of the weight, because the experts almost always answered it the same way. Yet if the model had answered question 2 as the experts did, 35% of its category errors would have been resolved (60.9% → 74.7%).
-   - **Questions 5 and 10 have high entropy but little influence.** Giving the expert answers on these two questions, which carry 87.5% of the weight, would raise agreement only to 64.9%.
-   - **Correcting question 10 alone would lower agreement,** because its errors offset those of question 2.
-   - **Reasoning cosine similarity is a semantic measure, not a logical one.** 27% of score-discordant question 5 pairs had cosines at or above the median of concordant pairs.
-   - See `results/robustness/question_influence.csv` and manuscript §3.8 and Table 3.
+1. **GPT-5.2 at baseline (T = 0, 723 cases).** Agreement with the experts on individual Naranjo questions was 63.9–100%, including 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). These values are higher than those reported for biomedical LLMs in prior work. Agreement on the overall causality category was 60.9% (κ = 0.09). The experts classified 79.4% of cases as Possible, so a constant "Possible" answer would agree more often, although it would never identify a Doubtful case.
+2. **Entropy identified the informative questions.** Questions 5 and 10 carry most of the information in the expert reference. Questions 6–9 carry none, because the experts gave every case the same score.
+3. **Temperature had no systematic effect on agreement.** This held in all of the following:
+   - the grid sweep: ten temperatures from 0 to 2 on the same 100 cases, with category agreement of 59–66%;
+   - the IWAS and EWACS optimization runs (EWACS on temperature: β = 0.006, p = 0.895);
+   - the CWCS re-runs with GP and TPE optimizers.
+4. **The rise from 45% to 72% cannot be attributed to temperature alone.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
+   - The gain was of similar size for the cases evaluated near T = 0 and those evaluated near T = 2: from 38% to 69%, and from 50% to 74%.
+   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were performed at different times. The baseline was a Batch API job; the EWACS run used direct calls.
+   - The difference therefore likely reflects updates to the model served under the `gpt-5.2` alias between the runs, in addition to any contribution of temperature.
+5. **EWACS is a workable objective** for Gaussian-process Bayesian optimization of LLM hyperparameters on spontaneous reports.
 
 ## Reproduce the results (about one minute)
 
@@ -68,17 +54,20 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | Manuscript item | Output |
 |---|---|
 | Table 1 (entropy, agreement, κ) | `results/revision/results.json` (`BASE723_AGREE_Q*`, `BASE723_KAPPA_Q*`) |
-| §3.2 baseline values (60.9%, totals, correlation) | `results/revision/results.json` (`BASE723_*`) |
+| §3.2 baseline values (60.9%, totals, correlation; κ and the constant "Possible" answer) | `results/revision/results.json` (`BASE723_*`); `results/robustness/classification_metrics.csv` |
 | §3.3 WCS and IWAS values | `results/original/checks.csv` |
 | §3.4 grid sweep, IWAS, Q5-only and EWACS experiments (β, p, χ², t-tests) | `results/original/checks.csv` |
-| §3.5 and Table 2 (source of the 45% → 72% difference) | `results/revision/gain_decomposition.csv`, `runs_comparison.csv`, `results.json` |
-| §3.6, Online Resource Tables S8–S9 (fixed temperatures, label-free policies, by category) | `results/revision/grid_by_temperature.csv`, `grid_by_category.csv`, `grid_best_of_k.csv` |
-| §3.7, Online Resource Table S10 (cosine vs score concordance) | `results/revision/semantic_vs_logical.csv` |
-| Online Resource Figure S9 | `results/figures/FigureS9_best_of_k.png` |
-| Majority-class baseline, balanced accuracy, macro-F1, κ, confusion matrices, bootstrap CIs (Online Resource Tables S11–S12) | `results/robustness/classification_metrics.csv`, `confusion_matrices.csv`, `question_constant_baseline.csv` |
-| Temperature effect with uncertainty: slope CIs, Cochran's Q, GEE, paired comparisons with T = 0 (Online Resource Table S13) | `results/robustness/temperature_inference.csv`, `grid_paired_vs_T0.csv` |
-| §3.8 and Table 3: entropy weight versus influence of each question on the final classification | `results/robustness/question_influence.csv` |
+| §3.4 EWACS run vs. baseline by evaluated temperature (T < 0.1, T > 1.0) | `results/revision/results.json` (`EWACS_FILE_*`) |
+| §3.4 question 2 agreement, baseline vs. EWACS run | `results/revision/gain_decomposition.csv` |
+| §3.4 temperature sensitivity by expert category (grid sweep) | `results/revision/grid_by_category.csv` |
+| §4.6 reasoning cosine vs. score concordance | `results/revision/semantic_vs_logical.csv` |
 | Quality control of every model-output file (missing, invalid or unparsed scores, API errors) | `results/robustness/output_qc.csv` |
+
+**Further analyses, not reported in the revised manuscript:**
+- chance-corrected and class-balanced metrics with bootstrap CIs (`results/robustness/`);
+- paired temperature analyses (`temperature_inference.csv`, `grid_paired_vs_T0.csv`);
+- label-free selection policies (`results/revision/grid_*`);
+- the influence of each question on the final classification (`question_influence.csv`).
 
 `results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
 - The 723-case category agreement had been reported as 45.0%, which is the value of the 100-case subset; the correct value is 60.9%.
@@ -103,8 +92,11 @@ FAERS data are public (US FDA). MedDRA and WHO ATC files are not redistributed b
 
 ## Regenerating model outputs (requires an OpenAI API key)
 
-- **Baseline run:** `python scripts/generate_baseline.py --help`. This uses the Batch API with the verbatim prompts in `src/naranjo_bo/prompts.py`. Model outputs are not deterministic, and the `gpt-5.2` alias may point to a newer snapshot (the study used `gpt-5.2-2025-12-11`), so a rerun will not reproduce the stored outputs exactly. That is why the outputs are deposited.
-- **Optimization experiments:** these are in `notebooks/naranjo_bo_pipeline.ipynb`.
+- **Baseline run:** `python scripts/generate_baseline.py --help`. This uses the Batch API with the verbatim prompts in `src/naranjo_bo/prompts.py`. Model outputs are not deterministic, and the `gpt-5.2` alias may point to a newer snapshot, so a rerun will not reproduce the stored outputs exactly. The deposited files do not record the snapshot that answered the baseline batch; a later run in the notebook (cell 69) reports `gpt-5.2-2025-12-11`. That is why the outputs are deposited.
+- **Optimization experiments:**
+  - The EWACS run is in `notebooks/ewacs_bo_run.ipynb`. Its printed log matches the deposited file for all 100 cases (case, temperature and EWACS value).
+  - The CWCS re-runs are in `notebooks/naranjo_bo_pipeline.ipynb`.
+  - The code for the IWAS runs and for the grid sweep is not available.
 - **Which code produced which file:** [`docs/provenance.md`](docs/provenance.md) maps each deposited output to the notebook cells that produced it and lists the steps whose code is not yet in this repository.
 
 ## Repository structure
@@ -118,11 +110,11 @@ src/naranjo_bo/       reproduction package
   prompts.py          verbatim prompts, generated from the notebook by scripts/extract_prompts.py
   original.py         recomputes and checks the originally reported values
   revision.py         post hoc analyses added in the revision
-  figures.py          Online Resource Figure S9
+  figures.py          best-of-k figure (further analyses)
   reproduce.py        runs all of the above
 scripts/              generate_baseline.py (API), extract_prompts.py, prepare_deposit.py
 results/              outputs of `make reproduce` (committed; tests check they are reproduced exactly)
-notebooks/            original analysis notebooks (model calls, Bayesian optimization, figures)
+notebooks/            original analysis notebooks (model calls, EWACS run, CWCS re-runs, figures)
 figures/              figures from the original submission
 docs/provenance.md    which code produced which output; known gaps
 tests/                pytest suite run by `make test` and by CI
@@ -131,10 +123,10 @@ tests/                pytest suite run by `make test` and by CI
 ## Scope of the reproduction
 
 Rebuilt offline:
-- Table 1 and Table 2;
-- §3.2, §3.3 and §3.5–3.7;
+- Table 1;
+- §3.2 and §3.3;
 - the grid-sweep, IWAS and EWACS results of §3.4;
-- Online Resource Tables S8–S13 and Figure S9.
+- the cosine analysis in §4.6.
 
 Not rebuilt offline:
 - the CWCS experiments of §3.4: phase 2, the within-case experiment on 25 cases, the question 5-only experiment on 723 cases, and the GP and TPE re-runs;
