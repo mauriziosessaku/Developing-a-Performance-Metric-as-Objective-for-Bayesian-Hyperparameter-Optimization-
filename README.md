@@ -22,23 +22,31 @@ This repository contains the data, model outputs and code for the study. The man
 
 ## What the study found (revised version)
 
-- **No evidence of a systematic temperature effect.** Across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, agreement between GPT-5.2 and the expert reference showed no systematic variation with temperature in [0, 2]. This does not prove that the effect is zero:
-  - Across ten fixed temperatures applied to the same 100 cases, category agreement was 59–66% (Cochran's Q, p = 0.54).
-  - Paired differences from T = 0 ranged from −5 to +2 percentage points.
-  - Their 95% CIs extended from −12 to +7 percentage points.
-- **Baseline performance (T = 0, 723 cases).**
-  - Question-level agreement was 63.9–100%. Question 5 (alternative causes) was 74.1% and question 10 (objective evidence) 65.4%.
-  - Agreement on the overall causality category was 60.9% (κ = 0.09).
-  - The reference is dominated by one category (79.4% Possible), so raw agreement must be read against chance-corrected and class-balanced metrics. A constant answer of "Possible" agrees on 79.4% of cases, but its κ is 0 and it never identifies a Doubtful case. See `results/robustness/`.
-- **The rise from 45% to 72% in the EWACS optimization run was not a temperature effect.** In that run, each case was evaluated once, at the temperature proposed by the optimizer. Post hoc decomposition attributes the difference to question 2 (temporal plausibility):
-  - The prompt used in the optimization runs differed from the baseline prompt in several respects, including a reworded question 2 instruction. Under that prompt, the model scored "do not know" when the dates did not establish the sequence of events, as the experts did. The design cannot separate the rewording from the other prompt changes; that needs a controlled comparison.
-  - The effect was the same at T < 0.1 and at T > 1.
-  - The 100 randomly assigned cases were not representative: baseline agreement in these cases was 45.0%, versus 63.4% in the other 623.
-- **Choosing among temperature runs helps only when the expert answer is known.**
-  - Reference-informed selection reaches 72% on the grid sample.
-  - Label-free policies (a fixed temperature, a cross-validated global temperature, or a majority vote) reach 63–66%.
-- **Entropy is not importance.** Entropy weighting gives question 2 only 5.6% of the weight, because the experts almost always answered it the same way. Yet if the model had answered question 2 as the experts did, 35% of its category errors would have been resolved (60.9% → 74.7%). Giving the expert answers on questions 5 and 10, which carry 87.5% of the weight, would have raised agreement only to 64.9%. Correcting question 10 alone would have lowered agreement, because its errors offset those of question 2. Entropy measures how variable the reference is, not how much a question matters for the final classification. See `results/robustness/question_influence.csv` and manuscript §3.8 and Table 3.
-- **Metric development.** EWACS (Entropy-Weighted Agreement and Cosine Similarity Score) concentrates the objective on the informative Naranjo questions (5 and 10) and is a suitable Gaussian-process objective. Reasoning cosine similarity is a semantic, not a logical, measure: 27% of score-discordant question 5 pairs had cosines at or above the median of concordant pairs.
+1. **The metric-driven workflow identified the question that limited performance.** Bayesian optimization did not find a better temperature. The evaluation pipeline did, however, locate question 2 (temporal plausibility) as the main source of disagreement with the experts. With the revised prompt used in the optimization runs:
+   - **Optimization subset (100 cases).**
+     - Category agreement rose from 45.0% to 72.0%, and κ from 0.07 to 0.41.
+     - Recall of Doubtful cases rose from 22.9% to 65.7%.
+     - The EWACS run exceeded a constant "Possible" answer on the same cases (65.0%).
+     - The change was the same at T < 0.1 and at T > 1.
+   - **Grid sweep sample (100 cases, random draw with seed 42), both prompts at T = 0.**
+     - κ rose from 0.08 to 0.14.
+     - Recall of Doubtful cases rose from 15.8% to 42.1%.
+     - Raw agreement rose from 60.0% to 64.0%.
+   - **Caveats.** The revised prompt changed more than the question 2 wording. The randomly assigned optimization subset was also not representative: its baseline agreement was 45.0%, against 63.4% in the other 623 cases. The prompt effect therefore needs a controlled comparison.
+2. **Temperature brought no systematic benefit, so a fixed setting suffices.** This held across a ten-point grid sweep, three Bayesian-optimization experiments and an independent TPE optimizer, for temperatures from 0 to 2. It does not prove that the effect is zero:
+   - Across ten fixed temperatures on the same 100 cases, category agreement was 59–66% (Cochran's Q, p = 0.54).
+   - Paired differences from T = 0 were −5 to +2 percentage points, with 95% CIs from −12 to +7.
+   - Choosing among temperature runs reaches 72% only when the expert answer is known. Label-free policies (a fixed temperature, a cross-validated global temperature, or a majority vote) reach 63–66%.
+3. **GPT-5.2 exceeded the biomedical LLMs of prior work on every Naranjo question.** Question-level agreement at T = 0 on the 723 cases was 63.9–100%: 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). With the baseline prompt, agreement on the overall causality category was modest:
+   - 60.9% (κ = 0.09), below the 79.4% of a constant "Possible" answer in this imbalanced reference;
+   - the constant answer, however, has κ = 0 and never identifies a Doubtful case;
+   - chance-corrected and class-balanced metrics are in `results/robustness/`.
+4. **EWACS is a workable Gaussian-process objective, and developing it showed that entropy is not importance.** EWACS (Entropy-Weighted Agreement and Cosine Similarity Score) concentrates the objective on the questions whose expert answers vary.
+   - **Question 2 has low entropy but high influence.** It receives only 5.6% of the weight, because the experts almost always answered it the same way. Yet if the model had answered question 2 as the experts did, 35% of its category errors would have been resolved (60.9% → 74.7%).
+   - **Questions 5 and 10 have high entropy but little influence.** Giving the expert answers on these two questions, which carry 87.5% of the weight, would raise agreement only to 64.9%.
+   - **Correcting question 10 alone would lower agreement,** because its errors offset those of question 2.
+   - **Reasoning cosine similarity is a semantic measure, not a logical one.** 27% of score-discordant question 5 pairs had cosines at or above the median of concordant pairs.
+   - See `results/robustness/question_influence.csv` and manuscript §3.8 and Table 3.
 
 ## Reproduce the results (about one minute)
 
