@@ -28,6 +28,7 @@ This repository contains the data, model outputs and code for the study. The man
    - the grid sweep: ten temperatures from 0 to 2 on the same 100 cases, with category agreement of 59–66%;
    - the IWAS and EWACS optimization runs (EWACS on temperature: β = 0.006, p = 0.895);
    - the CWCS re-runs with GP and TPE optimizers.
+   No single temperature was optimal across cases, but the answer for an individual case can change with temperature. In the grid sweep, the causality category changed across temperatures in 24% of cases. Choosing for each case the run closest to the expert answer would give 72% agreement, against 59–66% at any fixed temperature. That choice needs the expert answer, so it is not yet operational; finding the best temperature for each case is a direction for future research.
 4. **The rise from 45% to 72% cannot be attributed to temperature alone.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
    - The gain was of similar size for the cases evaluated near T = 0 and those evaluated near T = 2: from 38% to 69%, and from 50% to 74%.
    - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were performed at different times. The baseline was a Batch API job; the EWACS run used direct calls.
