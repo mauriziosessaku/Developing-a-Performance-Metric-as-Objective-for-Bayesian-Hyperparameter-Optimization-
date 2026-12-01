@@ -24,11 +24,16 @@ This repository contains the data, model outputs and code for the study. The man
 
 1. **GPT-5.2 at baseline (T = 0, 723 cases).** Agreement with the experts on individual Naranjo questions was 63.9–100%, including 74.1% for question 5 (alternative causes) and 65.4% for question 10 (objective evidence). These values are higher than those reported for biomedical LLMs in prior work. Agreement on the overall causality category was 60.9% (κ = 0.09). The experts classified 79.4% of cases as Possible, so a constant "Possible" answer would agree more often, although it would never identify a Doubtful case.
 2. **Entropy identified the informative questions.** Questions 5 and 10 carry most of the information in the expert reference. Questions 6–9 carry none, because the experts gave every case the same score.
-3. **Temperature had no systematic effect on agreement.** This held in all of the following:
+3. **No single temperature was optimal across cases.** Temperature had no systematic effect on agreement in any of the following:
    - the grid sweep: ten temperatures from 0 to 2 on the same 100 cases, with category agreement of 59–66%;
    - the IWAS and EWACS optimization runs (EWACS on temperature: β = 0.006, p = 0.895);
    - the CWCS re-runs with GP and TPE optimizers.
-   No single temperature was optimal across cases, but the answer for an individual case can change with temperature. In the grid sweep, the causality category changed across temperatures in 24% of cases. Choosing for each case the run closest to the expert answer would give 72% agreement, against 59–66% at any fixed temperature. That choice needs the expert answer, so it is not yet operational; finding the best temperature for each case is a direction for future research.
+
+   **The best temperature may differ by case.** The answer for an individual case can change with temperature:
+   - in the grid sweep, the causality category changed across temperatures in 24% of cases;
+   - choosing for each case the run closest to the expert answer would give 72% agreement, against 59–66% at any fixed temperature.
+
+   That choice needs the expert answer, so it is not yet operational, and part of the gain may reflect run-to-run variability. A fixed temperature is currently the practical choice; finding the best temperature for each case without the expert answer is a direction for future research.
 4. **The rise from 45% to 72% cannot be attributed to temperature alone.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
    - The gain was of similar size for the cases evaluated near T = 0 and those evaluated near T = 2: from 38% to 69%, and from 50% to 74%.
    - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were performed at different times. The baseline was a Batch API job; the EWACS run used direct calls.
@@ -61,13 +66,14 @@ The same check runs on every push (GitHub Actions, `.github/workflows/reproduce.
 | §3.4 EWACS run vs. baseline by evaluated temperature (T < 0.1, T > 1.0) | `results/revision/results.json` (`EWACS_FILE_*`) |
 | §3.4 question 2 agreement, baseline vs. EWACS run | `results/revision/gain_decomposition.csv` |
 | §3.4 temperature sensitivity by expert category (grid sweep) | `results/revision/grid_by_category.csv` |
+| §4.2 case-level temperature: category changes across temperatures (24%), best run per case (72.0%) vs. fixed temperatures (59–66%) | `results/revision/results.json` (`GRID_PCT_CASES_CLASS_CHANGES`, `GRID_ORACLE_CLASS_AGREE`, `GRID_FIXED_MIN`, `GRID_FIXED_MAX`); `results/revision/grid_by_temperature.csv` |
 | §4.6 reasoning cosine vs. score concordance | `results/revision/semantic_vs_logical.csv` |
 | Quality control of every model-output file (missing, invalid or unparsed scores, API errors) | `results/robustness/output_qc.csv` |
 
 **Further analyses, not reported in the revised manuscript:**
 - chance-corrected and class-balanced metrics with bootstrap CIs (`results/robustness/`);
 - paired temperature analyses (`temperature_inference.csv`, `grid_paired_vs_T0.csv`);
-- label-free selection policies (`results/revision/grid_*`);
+- label-free selection policies and the best-of-k analysis (`results/revision/grid_*`, `results/figures/FigureS9_best_of_k.png`);
 - the influence of each question on the final classification (`question_influence.csv`).
 
 `results/original/checks.csv` compares 82 values reported in the originally submitted manuscript with the values recomputed from the deposited files. 80 match. The two that differ:
