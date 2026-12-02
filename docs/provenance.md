@@ -38,8 +38,8 @@ The cell numbers refer to `notebooks/naranjo_bo_pipeline.ipynb`, counted from 0.
 3. **Unrepresentative optimization subset.** The 100-case optimization subset is the first 100 rows of the analysis file. According to the study protocol, cases were randomly assigned to their positions in this file. The subset nevertheless differs from the other cases in report age, follow-up versions and baseline agreement (see `data/README.md`).
 4. **Totals including question 1.** The submitted manuscript reported the expert mean total including question 1 (`Result_Final_Score`), whereas the model's total excluded it. The revision uses questions 2–10 for both.
 5. **Two IWAS definitions.** The "100-case pilot dataset" of manuscript §3.3 is the EWACS optimization run, and the IWAS values reported there (mean 0.771; r = 0.976 with EWACS) are computed over questions 5 and 10 only, whereas §2.5 and the t-tests of §3.4 weight all questions. See `results/original/checks.csv`.
-6. **Possible model updates between the baseline and the optimization runs.**
-   - The baseline (Batch API, T = 0) and the EWACS run (direct calls) used identical prompts but were performed at different times.
+6. **The baseline and the optimization runs used different API routes.**
+   - The baseline (Batch API, T = 0) and the EWACS run (direct calls) used identical prompts and were performed on the same day (6 May 2026).
    - Their answers differ even at the same temperature: for example, curly quotation marks appear in none of the 6,507 baseline answers and in about half of the optimization-run answers.
-   - The difference between the runs (45% vs. 72% on the same 100 cases) therefore likely reflects updates to the model served under the `gpt-5.2` alias, in addition to any contribution of temperature.
-   - The deposited files do not record which model snapshot answered the baseline batch.
+   - The difference between the runs (45% vs. 72% on the same 100 cases) therefore likely reflects a difference between the two API routes, such as in the model version served under the `gpt-5.2` alias, in addition to any contribution of temperature.
+   - The deposited files do not record which model snapshot answered each run.
