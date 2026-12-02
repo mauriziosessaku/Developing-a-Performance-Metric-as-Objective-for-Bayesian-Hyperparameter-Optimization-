@@ -36,8 +36,8 @@ This repository contains the data, model outputs and code for the study. The man
    That choice needs the expert answer, so it is not yet operational, and part of the gain may reflect run-to-run variability. A fixed temperature is currently the practical choice; finding the best temperature for each case without the expert answer is a direction for future research.
 4. **The rise from 45% to 72% cannot be attributed to temperature alone.** Category agreement was 72.0% in the EWACS optimization run, against 45.0% for the baseline run on the same 100 cases.
    - The gain was of similar size for the cases evaluated near T = 0 and those evaluated near T = 2: from 38% to 69%, and from 50% to 74%.
-   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) but were performed at different times. The baseline was a Batch API job; the EWACS run used direct calls.
-   - The difference therefore likely reflects updates to the model served under the `gpt-5.2` alias between the runs, in addition to any contribution of temperature.
+   - The two runs used identical prompts (`notebooks/ewacs_bo_run.ipynb`, cells 6 and 12) and were performed on the same day (6 May 2026), but through different API routes: the baseline was a Batch API job, while the EWACS run used direct calls.
+   - The difference therefore likely reflects a difference between the two API routes, such as in the model version served under the `gpt-5.2` alias, in addition to any contribution of temperature.
 5. **EWACS is a workable objective** for Gaussian-process Bayesian optimization of LLM hyperparameters on spontaneous reports.
 
 ## Reproduce the results (about one minute)
